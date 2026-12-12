@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 let selected = null;
 let overview = null;
 const number = (value) => value == null ? '—' : new Intl.NumberFormat('es-AR', {maximumFractionDigits: 0}).format(value);
-const labels = {coverage:'Cobertura insuficiente', identifiers:'Identificadores incompletos o duplicados', required_field:'Campo obligatorio incompleto', invalid_number:'Valor numérico inválido', source_mismatch:'Contradicción con la fuente', median_change:'Cambio en la mediana', source_empty:'Fuente vacía'};
+const labels = {coverage:'Cobertura insuficiente', identifiers:'Identificadores incompletos o duplicados', source_identifiers:'Identificadores inválidos en la fuente', unknown_identifiers:'Registros ausentes de la fuente', required_field:'Campo obligatorio incompleto', invalid_number:'Valor numérico inválido', source_mismatch:'Contradicción con la fuente', median_change:'Cambio en la mediana', source_empty:'Fuente vacía'};
 
 async function request(path, options) {
   const response = await fetch(path, options);

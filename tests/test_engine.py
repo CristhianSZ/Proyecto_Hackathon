@@ -43,6 +43,19 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(result["status"], "retained")
         self.assertIn("invalid_number", [item["rule"] for item in result["findings"]])
 
+    def test_invalid_source_identifiers_do_not_silently_approve(self):
+        source = [{"price": 100, "fuel": "Gasolina"}]
+        output = [{"id": "1", "price": 100, "fuel": "Gasolina"}]
+        result = evaluate(source, output, self.policy)
+        self.assertEqual(result["status"], "retained")
+        self.assertIn("source_identifiers", [item["rule"] for item in result["findings"]])
+
+    def test_output_record_absent_from_source_is_not_trusted(self):
+        output = self.source + [{"id": "5", "price": 1, "fuel": "Gasolina"}]
+        result = evaluate(self.source, output, self.policy)
+        self.assertEqual(result["status"], "retained")
+        self.assertIn("unknown_identifiers", [item["rule"] for item in result["findings"]])
+
 
 if __name__ == "__main__":
     unittest.main()

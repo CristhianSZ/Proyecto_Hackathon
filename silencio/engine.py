@@ -45,6 +45,7 @@ def evaluate(source, output, policy, reference=None):
     id_field = policy["id_field"]
     value_field = policy["value_field"]
     source_by_id = {str(row.get(id_field)): row for row in source if row.get(id_field) not in (None, "")}
+    source_ids = [str(row.get(id_field)) for row in source if row.get(id_field) not in (None, "")]
     output_ids = [str(row.get(id_field)) for row in output if row.get(id_field) not in (None, "")]
     findings = []
 
@@ -54,12 +55,18 @@ def evaluate(source, output, policy, reference=None):
 
     if not source:
         add("source_empty", 0, "La fuente debe contener registros", True)
+    if len(source_ids) != len(source) or len(set(source_ids)) != len(source_ids):
+        add("source_identifiers", {"missing": len(source) - len(source_ids),
+                                   "duplicates": len(source_ids) - len(set(source_ids))}, "IDs únicos en la fuente", True)
     coverage = len(set(output_ids) & set(source_by_id)) / len(source_by_id) if source_by_id else 0
     if source_by_id and coverage < policy["min_coverage"]:
         add("coverage", round(coverage, 4), policy["min_coverage"], True)
     if len(output_ids) != len(output) or len(set(output_ids)) != len(output_ids):
         add("identifiers", {"missing": len(output) - len(output_ids),
                             "duplicates": len(output_ids) - len(set(output_ids))}, "IDs únicos", True)
+    unexpected = sorted(set(output_ids) - set(source_by_id))
+    if unexpected:
+        add("unknown_identifiers", len(unexpected), 0, True, unexpected[:10])
     for field in policy["required_fields"]:
         fraction = sum(row.get(field) in (None, "") for row in output) / len(output) if output else 1
         if fraction > policy["max_null_fraction"]:
