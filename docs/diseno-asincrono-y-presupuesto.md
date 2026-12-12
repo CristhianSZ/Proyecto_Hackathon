@@ -2,6 +2,8 @@
 
 Revisión: 12 de diciembre de 2026. Diseño para preparar la demo en Ohio (`us-east-2`); todavía no hay despliegue ni mediciones de Bedrock real. El presupuesto es una estimación operativa con límites explícitos, no un tope técnico ni una predicción de la factura.
 
+**Estado actual:** las cifras de este documento son históricas y deben recalcularse antes de desplegar. El escenario siguiente considera dos intentos por investigación, pero el flujo local admite hasta cuatro incluyendo la recuperación manual. La arquitectura AWS y sus límites definitivos todavía no están conectados ni verificados. Las descripciones de esta sección expresan el diseño propuesto, no funcionalidades cloud ya desplegadas.
+
 ## Decisión
 
 API Gateway HTTP valida el JWT de Cognito y llama a Lambda API. Esta verifica propietario y permisos, crea en DynamoDB una investigación con `investigation_id`, `run_id`, `owner`, versión y estado `pendiente`, e invoca asíncronamente una Lambda investigadora con un identificador, no con credenciales ni datos completos. Si la invocación es aceptada devuelve HTTP 202 y el identificador; el navegador consulta el estado cada 5 segundos, durante un máximo de 60 segundos, y después permite consultar o reintentar manualmente sin seguir sondeando. Consultas y resultados requieren autenticación y autorización por propietario; el administrador tiene acceso según su rol.
@@ -63,7 +65,7 @@ No se agregan costos de recursos no elegidos como NAT Gateway, VPC endpoints, SQ
 
 ## Estado de cierre y preparación
 
-- Presupuesto de trabajo documentado para los supuestos: normal USD 1,29 y pico conservador USD 12,98 al mes, más impuestos y riesgos no cuantificados. No representa un consumo neto de créditos ni un límite máximo de AWS.
+- Estimación histórica para supuestos de dos intentos: normal USD 1,29 y pico USD 12,98 al mes. No incluye hasta cuatro intentos ni representa el presupuesto vigente, consumo neto de créditos o límite máximo de AWS.
 - Plan Free y USD 139,98 de créditos estimados observados el 12 de diciembre; caducidad del plan el 12 de mayo de 2027 o antes si se agotan. Los créditos enumeran servicios elegibles; confirmar su aplicación a cargos reales en el primer ciclo.
 - Budget de cuenta de USD 10/mes, sin detener recursos, con alertas reales por encima de USD 2, 5, 8 y 10 y previsión superior a USD 10. Un destinatario verificado en las cinco alertas; otro pendiente. Entrega real aún no comprobada. El pico conservador supera el umbral, lo cual produce aviso y requiere revisión, no autoriza automáticamente a gastar hasta un límite.
-- Antes de desplegar: revisar nuevamente saldo y uso, permisos de Bedrock/Cognito y plan de retirada. El cierre es una referencia para la demo con supuestos explícitos, sujeta a revisar por cualquier cambio arquitectónico o de uso. La prueba real de Bedrock y el despliegue aún no se han realizado.
+- Antes de desplegar: recalcular el presupuesto con los intentos y recursos definitivos; revisar saldo, uso, permisos de Bedrock/Cognito y plan de retirada. El presupuesto no está cerrado para la arquitectura actual. La prueba real de Bedrock y el despliegue aún no se han realizado.
