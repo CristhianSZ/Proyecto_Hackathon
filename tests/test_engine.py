@@ -36,6 +36,13 @@ class EngineTests(unittest.TestCase):
         result = evaluate(changed, changed, self.policy)
         self.assertEqual(result["status"], "approved")
 
+    def test_non_numeric_and_non_finite_values_are_blocked(self):
+        output = [dict(row) for row in self.source]
+        output[0]["price"] = "NaN"
+        result = evaluate(self.source, output, self.policy)
+        self.assertEqual(result["status"], "retained")
+        self.assertIn("invalid_number", [item["rule"] for item in result["findings"]])
+
 
 if __name__ == "__main__":
     unittest.main()

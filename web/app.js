@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 let selected = null;
 let overview = null;
 const number = (value) => value == null ? '—' : new Intl.NumberFormat('es-AR', {maximumFractionDigits: 0}).format(value);
-const labels = {coverage:'Cobertura insuficiente', identifiers:'Identificadores incompletos o duplicados', required_field:'Campo obligatorio incompleto', source_mismatch:'Contradicción con la fuente', median_change:'Cambio en la mediana', source_empty:'Fuente vacía'};
+const labels = {coverage:'Cobertura insuficiente', identifiers:'Identificadores incompletos o duplicados', required_field:'Campo obligatorio incompleto', invalid_number:'Valor numérico inválido', source_mismatch:'Contradicción con la fuente', median_change:'Cambio en la mediana', source_empty:'Fuente vacía'};
 
 async function request(path, options) {
   const response = await fetch(path, options);
@@ -42,7 +42,8 @@ function render(result) {
   $('status').textContent = result ? (result.status === 'retained' ? 'Lote retenido' : 'Lote aprobado') : 'Esperando ejecución';
   $('status').className = `badge ${result?.status || 'neutral'}`;
   $('investigate').disabled = !result || !result.findings.length;
-  $('investigation').hidden = true;
+  $('investigation').hidden = !result?.investigations?.length;
+  if (result?.investigations?.length) $('investigation').textContent = result.investigations[result.investigations.length - 1].text;
   const box = $('findings'); box.replaceChildren();
   if (!result) box.textContent = 'Ejecutá un experimento para ver los controles y su evidencia.';
   else if (!result.findings.length) box.textContent = 'No se encontraron señales en los controles configurados.';

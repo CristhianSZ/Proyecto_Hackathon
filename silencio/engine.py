@@ -1,12 +1,14 @@
 """Controles reproducibles para lotes de registros tabulares."""
 
 from copy import deepcopy
+from math import isfinite
 from statistics import median
 
 
 def _number(value):
     try:
-        return float(value) if value not in (None, "") else None
+        number = float(value) if value not in (None, "") else None
+        return number if number is not None and isfinite(number) else None
     except (ValueError, TypeError):
         return None
 
@@ -62,6 +64,10 @@ def evaluate(source, output, policy, reference=None):
         fraction = sum(row.get(field) in (None, "") for row in output) / len(output) if output else 1
         if fraction > policy["max_null_fraction"]:
             add("required_field", round(fraction, 4), policy["max_null_fraction"], True, [field])
+    invalid = [str(row.get(id_field)) for row in output
+               if row.get(value_field) not in (None, "") and _number(row.get(value_field)) is None]
+    if invalid:
+        add("invalid_number", len(invalid), 0, True, invalid[:10])
     mismatches = []
     for row in output:
         item_id = str(row.get(id_field))
