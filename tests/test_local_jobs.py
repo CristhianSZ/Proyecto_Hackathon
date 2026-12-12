@@ -5,7 +5,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from silencio.local_jobs import LocalJobs
+from silencio.local_jobs import LimitError, LocalJobs
 from silencio.service import DemoService
 
 
@@ -90,3 +90,38 @@ class LocalJobsTests(unittest.TestCase):
         self.assertEqual(result["attempts"], 2)
         with self.service.store.connect() as db:
             self.assertEqual(db.execute("SELECT count(*) FROM local_job_failures WHERE job_id='abandoned'").fetchone()[0], 1)
+
+    def test_worker_slot_remains_occupied_after_timeout(self):
+        gate = threading.Event()
+        started = []
+        def slow(run):
+            started.append(run)
+            gate.wait(2)
+            return {"status": "completed", "text": run}
+        self.jobs = LocalJobs(self.service.store, slow, lease_seconds=.05, interval=.01, max_workers=1)
+        job = self.jobs.start(self.run)
+        wait_for(lambda: self.jobs.get(job["id"])["status"] == "pending" and len(started) == 1)
+        time.sleep(.08)
+        self.assertEqual(len(started), 1)
+        gate.set()
+        wait_for(lambda: self.jobs.get(job["id"])["status"] == "completed")
+        self.assertEqual(len(started), 2)
+
+    def test_active_capacity_and_manual_retry_budget(self):
+        gate = threading.Event()
+        def fails(run):
+            gate.wait(2)
+            raise RuntimeError("fallo")
+        self.jobs = LocalJobs(self.service.store, fails, interval=.01, max_workers=1, max_active=1)
+        job = self.jobs.start(self.run)
+        other = self.service.run("price_scale", 50)["run_id"]
+        with self.assertRaises(LimitError):
+            self.jobs.start(other)
+        self.assertEqual(self.jobs.start(self.run)["id"], job["id"])
+        gate.set()
+        wait_for(lambda: self.jobs.get(job["id"])["status"] == "failed")
+        self.jobs.retry(job["id"])
+        wait_for(lambda: self.jobs.get(job["id"])["status"] == "failed")
+        with self.assertRaises(LimitError):
+            self.jobs.retry(job["id"])
+        self.assertEqual(self.jobs.start(self.run)["id"], job["id"])

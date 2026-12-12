@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from silencio.service import DemoService
-from silencio.local_jobs import LocalJobs
+from silencio.local_jobs import LimitError, LocalJobs
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -65,11 +65,11 @@ def make_server(host="127.0.0.1", port=8000, database=ROOT / "data/runtime/runs.
                     return self.send_json(jobs.retry(path.removeprefix("/api/jobs/").removesuffix("/retry")), 202)
                 if path == "/api/runs":
                     return self.send_json(service.run(data.get("scenario", "clean"), int(data.get("percent", 0)), data.get("run_id")), 201)
-                if path.startswith("/api/investigate/"):
-                    return self.send_json(service.investigate(path.removeprefix("/api/investigate/")))
                 if path.startswith("/api/resolve/"):
                     return self.send_json(service.resolve(path.removeprefix("/api/resolve/"), data.get("note")))
                 return self.send_json({"error": "No encontrado"}, 404)
+            except LimitError as exc:
+                return self.send_json({"error": str(exc)}, 429)
             except (ValueError, TypeError, json.JSONDecodeError) as exc:
                 return self.send_json({"error": str(exc)}, 400)
 

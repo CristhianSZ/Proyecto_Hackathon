@@ -45,6 +45,8 @@ def investigate_ollama(run):
         message = result["message"]
         messages.append(message)
         calls = message.get("tool_calls", [])
+        if len(steps) + len(calls) > 3:
+            raise RuntimeError("Se alcanzó el límite de consultas de evidencia")
         if not calls:
             if not steps or not message.get("content", "").strip():
                 raise RuntimeError("El modelo no produjo una respuesta basada en evidencia")
@@ -84,6 +86,8 @@ def investigate(run):
         message = response["output"]["message"]
         messages.append(message)
         requests = [block["toolUse"] for block in message["content"] if "toolUse" in block]
+        if len(steps) + len(requests) > 3:
+            raise RuntimeError("Se alcanzó el límite de consultas de evidencia")
         if not requests:
             text = "\n".join(block["text"] for block in message["content"] if "text" in block)
             if not steps or not text.strip():

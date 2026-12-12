@@ -3,6 +3,7 @@ let selected = null;
 let overview = null;
 let selectedJob = null;
 let pollTimer = null;
+let pollingUntil = 0;
 const number = (value) => value == null ? '—' : new Intl.NumberFormat('es-AR', {maximumFractionDigits: 0}).format(value);
 const labels = {coverage:'Cobertura insuficiente', identifiers:'Identificadores incompletos o duplicados', source_identifiers:'Identificadores inválidos en la fuente', unknown_identifiers:'Registros ausentes de la fuente', freshness:'Datos desactualizados o sin fecha válida', required_field:'Campo obligatorio incompleto', invalid_number:'Valor numérico inválido', source_mismatch:'Contradicción con la fuente', median_change:'Cambio en la mediana', source_empty:'Fuente vacía'};
 
@@ -34,7 +35,7 @@ function drawChart(baseline, candidate) {
 
 function render(result) {
   selected = result;
-  clearTimeout(pollTimer); selectedJob = null; $('retry-investigation').hidden = true;
+  clearTimeout(pollTimer); selectedJob = null; pollingUntil = Date.now() + 60000; $('retry-investigation').hidden = true;
   const reference = result?.baseline || overview.baseline;
   const current = result?.metrics || reference;
   $('count').textContent = number(current.count);
@@ -76,12 +77,13 @@ function showJob(job) {
   const box = $('investigation'); box.hidden = false;
   const active = ['pending','processing'].includes(job.status);
   $('investigate').disabled = active || !selected.findings.length;
-  $('retry-investigation').hidden = job.status !== 'failed';
+  $('retry-investigation').hidden = job.status !== 'failed' || job.manual_retries >= 1;
   if (active) {
     box.textContent = `${job.status === 'pending' ? 'Investigación pendiente' : 'Investigación en curso'} · intento ${Math.max(job.attempts, 1)} de 2. La evidencia sigue disponible.`;
     clearTimeout(pollTimer);
-    pollTimer = setTimeout(async () => { try { const current = await request(`/api/jobs/${job.id}`); if (selected?.run_id === job.run_id && selectedJob?.id === job.id) showJob(current); } catch (error) { if (selected?.run_id === job.run_id) { box.textContent = `No se pudo consultar el estado: ${error.message}. Volvé a seleccionar la ejecución.`; $('investigate').disabled = false; } } }, 1500);
-  } else if (job.status === 'failed') box.textContent = 'No se pudo completar la investigación después de dos intentos. La evidencia sigue disponible.';
+    if (document.hidden || Date.now() >= pollingUntil) { box.textContent += ' Seleccioná de nuevo la ejecución para actualizar el estado.'; return; }
+    pollTimer = setTimeout(async () => { try { const current = await request(`/api/jobs/${job.id}`); if (selected?.run_id === job.run_id && selectedJob?.id === job.id) showJob(current); } catch (error) { if (selected?.run_id === job.run_id) { box.textContent = `No se pudo consultar el estado: ${error.message}. Volvé a seleccionar la ejecución.`; $('investigate').disabled = false; } } }, 5000);
+  } else if (job.status === 'failed') box.textContent = job.manual_retries >= 1 ? 'La investigación agotó sus intentos automáticos y su reintento manual. La evidencia sigue disponible.' : 'No se pudo completar la investigación después de dos intentos. Podés solicitar un reintento manual. La evidencia sigue disponible.';
   else box.textContent = (job.report?.warning ? `${job.report.warning}\n\n` : '') + (job.report?.text || 'Investigación terminada.');
 }
 
@@ -106,13 +108,13 @@ $('run').onclick = async () => {
 };
 $('investigate').onclick = async () => {
   const runId = selected.run_id; $('investigate').disabled = true;
-  try { const job = await request('/api/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run_id:runId})}); if (selected?.run_id === runId) showJob(job); }
+  try { const job = await request('/api/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run_id:runId})}); if (selected?.run_id === runId) { pollingUntil = Date.now() + 60000; showJob(job); } }
   catch (error) { if (selected?.run_id === runId) { $('investigation').hidden = false; $('investigation').textContent = error.message; $('investigate').disabled = false; } }
 };
 $('retry-investigation').onclick = async () => {
   const job = selectedJob; if (!job) return;
   $('retry-investigation').disabled = true;
-  try { showJob(await request(`/api/jobs/${job.id}/retry`, {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})); }
+  try { const current = await request(`/api/jobs/${job.id}/retry`, {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); pollingUntil = Date.now() + 60000; showJob(current); }
   catch (error) { if (selectedJob?.id === job.id) $('investigation').textContent = error.message; }
   finally { $('retry-investigation').disabled = false; }
 };
