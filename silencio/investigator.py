@@ -1,6 +1,5 @@
 """Investigación acotada mediante Bedrock y herramientas de lectura."""
 
-import json
 import os
 
 
@@ -16,9 +15,12 @@ def investigate(run):
                            "inputSchema": {"json": {"type": "object", "properties": {}, "additionalProperties": False}}}}
     messages = [{"role": "user", "content": [{"text": f"Investigá la ejecución {run['run_id']}. Consultá la herramienta. Separá hechos, hipótesis e información faltante."}]}]
     steps = []
+    usage = {"inputTokens": 0, "outputTokens": 0}
     for _ in range(3):
         response = client.converse(modelId=model, messages=messages, toolConfig={"tools": [tools]},
                                    inferenceConfig={"maxTokens": 600})
+        for key in usage:
+            usage[key] += response.get("usage", {}).get(key, 0)
         message = response["output"]["message"]
         messages.append(message)
         requests = [block["toolUse"] for block in message["content"] if "toolUse" in block]
@@ -26,13 +28,14 @@ def investigate(run):
             text = "\n".join(block["text"] for block in message["content"] if "text" in block)
             if not steps:
                 raise RuntimeError("El modelo no consultó evidencia")
-            return {"status": "completed", "text": text, "steps": steps}
+            return {"status": "completed", "text": text, "steps": steps, "usage": usage, "model": model}
         results = []
         for request in requests:
             if request["name"] != "obtener_evidencia":
                 raise RuntimeError("Herramienta desconocida")
             evidence = {key: run[key] for key in ("run_id", "findings", "metrics", "baseline", "status")}
-            steps.append({"tool": request["name"], "run_id": run["run_id"]})
+            steps.append({"tool": request["name"], "arguments": request.get("input", {}),
+                          "run_id": run["run_id"], "result": evidence})
             results.append({"toolResult": {"toolUseId": request["toolUseId"], "content": [{"json": evidence}]}})
         messages.append({"role": "user", "content": results})
     raise RuntimeError("Se alcanzó el límite de pasos de investigación")

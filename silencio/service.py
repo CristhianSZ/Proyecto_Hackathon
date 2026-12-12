@@ -1,6 +1,7 @@
 """Caso de demostración con referencia reproducible de autos."""
 
 import csv
+import os
 import uuid
 from pathlib import Path
 
@@ -23,10 +24,10 @@ class DemoService:
         for index, row in enumerate(self.source, start=1):
             row["id"] = str(index)
 
-    def run(self, scenario, percent):
+    def run(self, scenario, percent, run_id=None):
         candidate = inject(self.source, scenario, percent)
         result = evaluate(self.source, candidate, POLICY)
-        run_id = str(uuid.uuid4())
+        run_id = run_id or str(uuid.uuid4())
         result.update({"run_id": run_id, "dataset_id": "autos-demo", "scenario": scenario,
                        "percent": percent, "source_count": len(self.source)})
         return self.store.record(run_id, result)
@@ -45,6 +46,8 @@ class DemoService:
         run = self.get(run_id)
         if not run:
             raise ValueError("Ejecución no encontrada")
+        if os.getenv("SILENCIO_ENABLE_BEDROCK") != "1":
+            return {"status": "unavailable", "text": "Bedrock está desactivado en el entorno local. La evidencia sigue accesible."}
         try:
             report = investigate(run)
         except Exception:

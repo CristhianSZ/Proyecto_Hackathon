@@ -49,7 +49,7 @@ def make_server(host="127.0.0.1", port=8000, database=ROOT / "data/runtime/runs.
                 data = json.loads(self.rfile.read(length) or b"{}")
                 path = urlparse(self.path).path
                 if path == "/api/runs":
-                    return self.send_json(service.run(data.get("scenario", "clean"), int(data.get("percent", 0))), 201)
+                    return self.send_json(service.run(data.get("scenario", "clean"), int(data.get("percent", 0)), data.get("run_id")), 201)
                 if path.startswith("/api/investigate/"):
                     return self.send_json(service.investigate(path.removeprefix("/api/investigate/")))
                 return self.send_json({"error": "No encontrado"}, 404)

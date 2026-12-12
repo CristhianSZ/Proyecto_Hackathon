@@ -20,9 +20,15 @@ class DemoServiceTests(unittest.TestCase):
         self.assertEqual(self.service.published()["run_id"], clean["run_id"])
         self.assertGreater(len(failed["findings"]), 0)
 
+    def test_retry_keeps_same_run_and_rejects_changed_request(self):
+        first = self.service.run("missing", 50, "test-retry")
+        self.assertEqual(self.service.run("missing", 50, "test-retry"), first)
+        with self.assertRaises(ValueError):
+            self.service.run("clean", 0, "test-retry")
+
     def test_investigation_failure_preserves_incident(self):
         run = self.service.run("missing", 50)
-        with patch("silencio.service.investigate", side_effect=RuntimeError("Bedrock no disponible")):
+        with patch.dict("os.environ", {"SILENCIO_ENABLE_BEDROCK": "1"}), patch("silencio.service.investigate", side_effect=RuntimeError("Bedrock no disponible")):
             result = self.service.investigate(run["run_id"])
         self.assertEqual(result["status"], "unavailable")
         self.assertEqual(self.service.get(run["run_id"])["status"], "retained")
@@ -30,6 +36,6 @@ class DemoServiceTests(unittest.TestCase):
     def test_investigation_is_saved_with_run(self):
         run = self.service.run("missing", 50)
         report = {"status": "completed", "text": "Evidencia disponible", "steps": [{"tool": "obtener_evidencia"}]}
-        with patch("silencio.service.investigate", return_value=report):
+        with patch.dict("os.environ", {"SILENCIO_ENABLE_BEDROCK": "1"}), patch("silencio.service.investigate", return_value=report):
             self.service.investigate(run["run_id"])
         self.assertEqual(self.service.get(run["run_id"])["investigations"][0], report)

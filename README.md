@@ -3,3 +3,52 @@
 Herramienta para investigar errores silenciosos en conjuntos de datos y evitar la publicación de lotes sospechosos. El primer caso de demostración utiliza avisos de autos usados.
 
 El desarrollo inicial se realiza localmente. El despliegue en AWS queda pendiente del presupuesto. Los datos de ejemplo serán identificados como sintéticos o procedentes del proyecto de estudio.
+
+## Ejecutar el laboratorio local
+
+Requiere Python 3.10 o superior. Desde esta carpeta:
+
+```powershell
+python -m silencio.web
+```
+
+Abrir http://127.0.0.1:8000. Ejecutar primero el escenario limpio para publicar una referencia y después probar pérdida de registros o cambio de escala. La vista compara la referencia, el lote evaluado y la mediana del último lote aprobado. Las ejecuciones e investigaciones se almacenan en SQLite en `data/runtime/`, que está excluido de Git.
+
+El servidor escucha únicamente en la computadora local y no incorpora autenticación. No está preparado para exposición pública ni sustituye la autenticación con Cognito prevista para AWS.
+
+## Datos de demostración
+
+`data/autos.csv` proviene de `MODULO2/airflow-docker/data/transformed_autos_data.csv` del proyecto de estudio de autos. Contiene 961 filas y no incluye el identificador original. El servicio asigna IDs según la posición de cada fila dentro de esta copia para comparar la fuente y la salida en el laboratorio. Esos IDs no sirven para seguir avisos entre capturas distintas. La fecha exacta de extracción del archivo no está verificada.
+
+El experimento altera una copia del resultado y conserva la muestra fuente. La señal de cambio de mediana es informativa. Los controles de cobertura, IDs, campos obligatorios y contradicción con la fuente son bloqueantes. Una ausencia de alertas no garantiza que los datos estén libres de errores.
+
+## Validar otros conjuntos
+
+La interfaz de línea de comandos admite un CSV con encabezados únicos o un JSON con una lista de objetos. Cada conjunto debe tener los campos configurados y los identificadores deben corresponder entre fuente y salida. El límite inicial es 5 MB y 5.000 registros por archivo.
+
+```powershell
+python -m silencio fuente.csv resultado.csv --policy data/policy.json
+```
+
+El contrato de ejemplo configura `id`, `price` y `fuel`. Para otro conjunto, crear un JSON con los mismos parámetros y los nombres adecuados. El comando devuelve JSON en pantalla y código 0 si se aprueba, 1 si se retiene y 2 para un error de entrada. El adaptador puede usarse desde una tarea de Airflow que decida si continúa la publicación.
+
+## Investigador Bedrock
+
+El botón del panel mantiene Bedrock desactivado por defecto. Tras cerrar el presupuesto y configurar credenciales y permisos AWS, instalar `boto3` y activar explícitamente la integración en la sesión local:
+
+```powershell
+pip install boto3
+$env:AWS_REGION = 'us-east-2'
+$env:SILENCIO_ENABLE_BEDROCK = '1'
+python -m silencio.web
+```
+
+El perfil predeterminado es `us.amazon.nova-micro-v1:0` y se puede cambiar con `BEDROCK_MODEL_ID`. El agente consulta la herramienta de lectura `obtener_evidencia`, conserva sus pasos y limita la investigación a tres llamadas al modelo. Una solicitud real puede consumir créditos y requiere permisos y acceso al modelo. La integración se verificó con una respuesta simulada, sin invocar Bedrock real.
+
+## Verificación
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+El proyecto aún necesita infraestructura AWS, autenticación Cognito, controles de acceso por usuario, aislamiento de publicaciones entre jueces y validación real de Bedrock antes de una demo pública. La publicación local es global para el proceso y solo está pensada para una demostración en esta computadora.
