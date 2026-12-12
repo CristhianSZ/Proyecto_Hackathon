@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Silencio Cero | Laboratorio de datos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top"><div class="brand"><span class="mark">◈</span> SILENCIO CERO</div><span class="env"><i></i> Laboratorio local</span></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">OBSERVABILIDAD DE DATOS</p><h1>Escuchá lo que tus datos<br><em>tienen para decir.</em></h1><p>Investigá alteraciones antes de que lleguen a tus decisiones.</p></div><div class="source"><span>CONJUNTO ACTIVO</span><strong>Autos usados</strong><small>Muestra de estudio · 961 registros</small></div></section>
+    <section class="layout">
+      <aside class="panel controls"><div class="section-label">LABORATORIO</div><h2>Simular un error</h2><p>Elegí un escenario y observá cómo cambian los resultados.</p><label for="scenario">Escenario</label><select id="scenario"><option value="clean">Sin alteraciones</option><option value="missing">Pérdida de registros</option><option value="price_scale">Cambio de escala de precios</option></select><label for="percent">Registros afectados <strong id="percent-value">50 %</strong></label><input id="percent" type="range" min="0" max="100" value="50"><div class="range-label"><span>0 %</span><span>100 %</span></div><button id="run">Ejecutar experimento <span>↗</span></button><p class="hint">Cada experimento utiliza una copia de la muestra de referencia.</p></aside>
+      <div class="content"><div class="heading"><div><div class="section-label">RESULTADOS</div><h2>Vista comparativa</h2></div><span id="status" class="badge neutral">Esperando ejecución</span></div>
+        <div class="cards"><article class="metric"><span>REGISTROS</span><strong id="count">—</strong><small id="count-ref">Referencia —</small></article><article class="metric"><span>PRECIO MEDIANO</span><strong id="median">—</strong><small id="median-ref">Referencia —</small></article><article class="metric"><span>ÚLTIMO PUBLICADO</span><strong id="published">—</strong><small>Mediana validada</small></article></div>
+        <section class="panel chart-panel"><div class="chart-title"><div><h3>Precio mediano por combustible</h3><p>Comparación entre referencia y lote evaluado</p></div><div class="legend"><span><i class="reference"></i>Referencia</span><span><i class="candidate"></i>Evaluado</span></div></div><div id="chart" class="chart"></div></section>
+        <section class="panel incident"><div class="incident-head"><div><div class="section-label">EVIDENCIA</div><h3>Resultado de los controles</h3></div><button class="secondary" id="investigate" disabled>Investigar con IA ↗</button></div><div id="findings" class="empty">Ejecutá un experimento para ver los controles y su evidencia.</div><div id="investigation" class="investigation" hidden></div></section>
+        <section class="history"><h3>Ejecuciones recientes</h3><div id="history"></div></section>
+      </div>
+    </section>
+  </main><footer>Los controles detectan señales conocidas. Revisá la evidencia antes de tomar una decisión.</footer>
+  <script src="/app.js"></script>
+</body></html>
