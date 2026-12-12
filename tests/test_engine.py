@@ -1,0 +1,41 @@
+import unittest
+
+from silencio.engine import evaluate, inject, metrics
+
+
+class EngineTests(unittest.TestCase):
+    def setUp(self):
+        self.source = [
+            {"id": "1", "price": 10000, "fuel": "Gasolina"},
+            {"id": "2", "price": 20000, "fuel": "Gasolina"},
+            {"id": "3", "price": 30000, "fuel": "Híbrido"},
+            {"id": "4", "price": 40000, "fuel": "Híbrido"},
+        ]
+        self.policy = {"id_field": "id", "value_field": "price", "group_field": "fuel",
+                       "required_fields": ["id", "price"], "min_coverage": 0.9,
+                       "max_null_fraction": 0.05, "max_median_change": 0.3}
+
+    def test_metrics_and_clean_data(self):
+        self.assertEqual(metrics(self.source, self.policy)["median"], 25000)
+        self.assertEqual(evaluate(self.source, self.source, self.policy)["status"], "approved")
+
+    def test_missing_rows_are_retained(self):
+        result = evaluate(self.source, inject(self.source, "missing", 50), self.policy)
+        self.assertEqual(result["status"], "retained")
+        self.assertIn("coverage", [item["rule"] for item in result["findings"]])
+        self.assertEqual(len(self.source), 4)
+
+    def test_changed_price_has_independent_evidence(self):
+        result = evaluate(self.source, inject(self.source, "price_scale", 50), self.policy)
+        self.assertEqual(result["status"], "retained")
+        self.assertIn("source_mismatch", [item["rule"] for item in result["findings"]])
+        self.assertEqual(self.source[0]["price"], 10000)
+
+    def test_legitimate_price_change_in_both_source_and_output(self):
+        changed = inject(self.source, "price_scale", 100)
+        result = evaluate(changed, changed, self.policy)
+        self.assertEqual(result["status"], "approved")
+
+
+if __name__ == "__main__":
+    unittest.main()

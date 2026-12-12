@@ -1,0 +1,81 @@
+"""Controles reproducibles para lotes de registros tabulares."""
+
+from copy import deepcopy
+from statistics import median
+
+
+def _number(value):
+    try:
+        return float(value) if value not in (None, "") else None
+    except (ValueError, TypeError):
+        return None
+
+
+def metrics(rows, policy):
+    values = [_number(row.get(policy["value_field"])) for row in rows]
+    values = [value for value in values if value is not None]
+    groups = {}
+    for row in rows:
+        value = _number(row.get(policy["value_field"]))
+        if value is not None:
+            groups.setdefault(str(row.get(policy["group_field"]) or "Sin dato"), []).append(value)
+    return {"count": len(rows), "median": median(values) if values else None,
+            "groups": {name: median(group) for name, group in sorted(groups.items())}}
+
+
+def inject(rows, scenario, percent):
+    if scenario not in {"clean", "missing", "price_scale"}:
+        raise ValueError("Escenario desconocido")
+    if not 0 <= percent <= 100:
+        raise ValueError("El porcentaje debe estar entre 0 y 100")
+    result = deepcopy(rows)
+    amount = round(len(result) * percent / 100)
+    if scenario == "missing":
+        return result[amount:]
+    if scenario == "price_scale":
+        for row in result[:amount]:
+            if _number(row.get("price")) is not None:
+                row["price"] = _number(row["price"]) / 100
+    return result
+
+
+def evaluate(source, output, policy, reference=None):
+    id_field = policy["id_field"]
+    value_field = policy["value_field"]
+    source_by_id = {str(row.get(id_field)): row for row in source if row.get(id_field) not in (None, "")}
+    output_ids = [str(row.get(id_field)) for row in output if row.get(id_field) not in (None, "")]
+    findings = []
+
+    def add(rule, observed, expected, blocking, examples=None):
+        findings.append({"rule": rule, "observed": observed, "expected": expected,
+                         "blocking": blocking, "examples": examples or []})
+
+    if not source:
+        add("source_empty", 0, "La fuente debe contener registros", True)
+    coverage = len(set(output_ids) & set(source_by_id)) / len(source_by_id) if source_by_id else 0
+    if source_by_id and coverage < policy["min_coverage"]:
+        add("coverage", round(coverage, 4), policy["min_coverage"], True)
+    if len(output_ids) != len(output) or len(set(output_ids)) != len(output_ids):
+        add("identifiers", {"missing": len(output) - len(output_ids),
+                            "duplicates": len(output_ids) - len(set(output_ids))}, "IDs únicos", True)
+    for field in policy["required_fields"]:
+        fraction = sum(row.get(field) in (None, "") for row in output) / len(output) if output else 1
+        if fraction > policy["max_null_fraction"]:
+            add("required_field", round(fraction, 4), policy["max_null_fraction"], True, [field])
+    mismatches = []
+    for row in output:
+        item_id = str(row.get(id_field))
+        original = source_by_id.get(item_id)
+        if original and _number(original.get(value_field)) != _number(row.get(value_field)):
+            mismatches.append({"id": item_id, "source": original.get(value_field),
+                               "output": row.get(value_field)})
+    if mismatches:
+        add("source_mismatch", len(mismatches), 0, True, mismatches[:10])
+    current = metrics(output, policy)
+    baseline = metrics(reference if reference is not None else source, policy)
+    if baseline["median"] not in (None, 0) and current["median"] is not None:
+        change = (current["median"] - baseline["median"]) / baseline["median"]
+        if abs(change) > policy["max_median_change"]:
+            add("median_change", round(change, 4), policy["max_median_change"], False)
+    return {"status": "retained" if any(item["blocking"] for item in findings) else "approved",
+            "metrics": current, "baseline": baseline, "findings": findings}
