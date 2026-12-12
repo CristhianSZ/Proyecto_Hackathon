@@ -34,10 +34,25 @@ async function login() {
     token = body.AuthenticationResult.IdToken;
     try { sessionStorage.setItem('sc_token', token); } catch (e) {}
     $('pass').value = ''; $('login').hidden = true;
-    $('login-btn').onclick = login;
+    if (CFG.apiBase) document.querySelector('.env').lastChild.textContent = ' Nube · AWS';
+$('login-btn').onclick = login;
 if (CFG.apiBase && !token) showLogin();
 else refresh(null).catch(error => $('findings').textContent = error.message);
   } catch (error) { $('login-error').textContent = error.message; }
+}
+
+function renderReport(box, text, warning) {
+  box.replaceChildren();
+  const lines = ((warning ? warning + '\n\n' : '') + text).split('\n');
+  for (const raw of lines) {
+    const line = raw.replace(/^\s*(#+|\d+\.)\s*/, '').replace(/^\s*[-*]\s+/, '• ');
+    if (!line.trim()) continue;
+    const p = document.createElement('p'); p.className = 'report-line';
+    const head = /^(\*\*)?(HECHOS|HIPÓTESIS|HIPOTESIS|PRÓXIMO PASO|PROXIMO PASO)/i.test(line.trim());
+    line.split(/\*\*/).forEach((part, i) => { const n = i % 2 ? document.createElement('strong') : document.createTextNode(part); if (i % 2) n.textContent = part; p.appendChild(n); });
+    if (head) p.classList.add('report-head');
+    box.appendChild(p);
+  }
 }
 
 function drawChart(baseline, candidate) {
@@ -73,7 +88,7 @@ function render(result) {
   $('status').className = `badge ${result?.status || 'neutral'}`;
   $('investigate').disabled = !result || !result.findings.length;
   $('investigation').hidden = !result?.investigations?.length;
-  if (result?.investigations?.length) { const report = result.investigations[result.investigations.length - 1]; $('investigation').textContent = (report.warning ? `${report.warning}\n\n` : '') + report.text; }
+  if (result?.investigations?.length) { const report = result.investigations[result.investigations.length - 1]; renderReport($('investigation'), report.text, report.warning); }
   $('resolution-area').hidden = result?.status !== 'retained';
   $('resolution').value = result?.resolution || '';
   $('resolution-message').textContent = '';
@@ -110,7 +125,7 @@ function showJob(job) {
     if (document.hidden || Date.now() >= pollingUntil) { box.textContent += ' Seleccioná de nuevo la ejecución para actualizar el estado.'; return; }
     pollTimer = setTimeout(async () => { try { const current = await request(`/api/jobs/${job.id}`); if (selected?.run_id === job.run_id && selectedJob?.id === job.id) showJob(current); } catch (error) { if (selected?.run_id === job.run_id) { box.textContent = `No se pudo consultar el estado: ${error.message}. Volvé a seleccionar la ejecución.`; $('investigate').disabled = false; } } }, 5000);
   } else if (job.status === 'failed') box.textContent = job.manual_retries >= 1 ? 'La investigación agotó sus intentos automáticos y su reintento manual. La evidencia sigue disponible.' : 'No se pudo completar la investigación después de dos intentos. Podés solicitar un reintento manual. La evidencia sigue disponible.';
-  else box.textContent = (job.report?.warning ? `${job.report.warning}\n\n` : '') + (job.report?.text || 'Investigación terminada.');
+  else renderReport(box, job.report?.text || 'Investigación terminada.', job.report?.warning);
 }
 
 async function refresh(result) {
@@ -150,6 +165,7 @@ $('save-resolution').onclick = async () => {
     $('resolution-message').textContent = 'Nota guardada. El lote permanece retenido.';
   } catch (error) { $('resolution-message').textContent = error.message; }
 };
+if (CFG.apiBase) document.querySelector('.env').lastChild.textContent = ' Nube · AWS';
 $('login-btn').onclick = login;
 if (CFG.apiBase && !token) showLogin();
 else refresh(null).catch(error => $('findings').textContent = error.message);

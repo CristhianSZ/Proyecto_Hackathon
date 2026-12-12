@@ -3,3 +3,4 @@
 
 #login{display:grid}#login[hidden]{display:none}
 #login h2,#login p{color:#f2f2f2}#login input{padding:8px}
+.report-line{margin:0 0 6px;line-height:1.5;white-space:normal}.report-head{margin-top:14px;font-weight:700;letter-spacing:.04em}
