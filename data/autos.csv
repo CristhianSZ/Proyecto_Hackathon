@@ -1,0 +1,962 @@
+fuel,location,brand,year,subcategory,transmission,price
+gasolina,Lima,FORD,2015,SUVs,Automática - Secuencial,23500.0
+gasolina,Lima,KIA,2025,Sedán,Automática,14000.0
+gasolina,Lima,SUBARU,2024,SUVs,Automática,28500.0
+gasolina,Lima,NISSAN,2022,SUVs,Mecánica,15990.0
+gasolina,Lima,VOLKSWAGEN,2022,SUVs,Automática,22900.0
+gasolina,Lima,HONDA,2008,SUVs,Automática,9900.0
+gasolina,Lima,SUZUKI,2026,SUVs,Automática,26990.0
+gasolina,Lima,AUDI,2019,Sedán,Automática,18900.0
+diesel,Lima,TOYOTA,2023,Pick Up,Mecánica,33000.0
+diesel,Lima,TOYOTA,2018,Pick Up,Mecánica,24500.0
+electrico,Lima,VOLVO,2025,SUVs,Automática,36990.0
+gasolina,Lima,MERCEDES-BENZ,2018,SUVs,Automática,37900.0
+gasolina,Lima,MAZDA,2022,SUVs,Automática,27990.0
+gasolina,Lima,CUPRA,2026,SUVs,Automática - Secuencial,39900.0
+gasolina,Lima,HONDA,2022,SUVs,Automática,20990.0
+gasolina,Lima,RAM,2025,Pick Up,Automática,35900.0
+hibrido,Lima,CHEVROLET,2021,SUVs,Automática,15900.0
+gasolina,Lima,AUDI,2020,SUVs,Automática - Secuencial,21900.0
+gasolina,Lima,JEEP,2025,SUVs,Automática,29500.0
+gasolina,Lima,HYUNDAI,2023,SUVs,Automática,24900.0
+gasolina,Lima,NISSAN,2023,SUVs,Automática,24490.0
+gasolina,Lima,BMW,2019,SUVs,Automática,22490.0
+hibrido,Lima,BMW,2025,SUVs,Automática,149900.0
+gasolina,Lima,FORD,2022,SUVs,Automática,17290.0
+gasolina,Lima,HONDA,2022,SUVs,Automática,34000.0
+diesel,Lima,FORD,2024,Pick Up,Automática,39900.0
+gasolina,Lima,BMW,2022,Sedán,Automática - Secuencial,24500.0
+hibrido,Lima,TOYOTA,2027,SUVs,Automática - Secuencial,24500.0
+gasolina,Arequipa,BMW,2017,SUVs,Automática - Secuencial,19900.0
+gasolina,Lima,JETOUR,2027,SUVs,Automática - Secuencial,31900.0
+gasolina,Lima,TOYOTA,2027,SUVs,Automática - Secuencial,18000.0
+gasolina,Lima,VOLKSWAGEN,2023,SUVs,Automática,35900.0
+gasolina,Lima,BMW,2017,SUVs,Automática,22500.0
+gasolina,Lima,VOLVO,2020,SUVs,Automática,29990.0
+gasolina,Lima,VOLKSWAGEN,2024,SUVs,Automática - Secuencial,18900.0
+gasolina,Lima,BMW,2020,SUVs,Automática,44900.0
+gasolina,Lima,KIA,2020,SUVs,Automática,20900.0
+gasolina,Lima,VOLVO,2018,SUVs,Automática,27490.0
+gasolina,Lima,JEEP,2026,SUVs,Mecánica,21990.0
+gasolina,Lima,FORD,2022,SUVs,Automática - Secuencial,59900.0
+gasolina,Lima,AUDI,2019,SUVs,Automática - Secuencial,34900.0
+gasolina,Lima,BMW,2019,Sedán,Automática - Secuencial,25900.0
+gasolina,Lima,FORD,2015,SUVs,Automática,13900.0
+diesel,Lima,JAC,2023,Pick Up,Automática,16900.0
+gasolina,Lima,BMW,2023,Hatchback,Automática,27900.0
+gasolina,Lima,BMW,2026,Hatchback,Automática,35990.0
+gasolina,Lima,VOLVO,2020,SUVs,Automática,31990.0
+gasolina,Lima,MERCEDES-BENZ,2022,Hatchback,Automática,23900.0
+hibrido,Lima,TOYOTA,2019,SUVs,Automática,32000.0
+gasolina,Lima,PEUGEOT,2023,SUVs,Automática,18900.0
+gasolina,Lima,MINI,2019,SUVs,Automática,21500.0
+gasolina,Lima,HONDA,2024,SUVs,Automática - Secuencial,55900.0
+gasolina,Lima,MAZDA,2020,SUVs,Automática,23490.0
+gasolina,Lima,FIAT,2019,Hatchback,Automática,9900.0
+gasolina,Lima,TOYOTA,2024,SUVs,Automática - Secuencial,19900.0
+gasolina,Lima,BMW,2024,SUVs,Automática - Secuencial,54900.0
+hibrido,Lima,RENAULT,2025,SUVs,Automática,28990.0
+gasolina,Lima,VOLKSWAGEN,2024,Pick Up,Mecánica,13990.0
+hibrido,Lima,TOYOTA,2024,SUVs,Automática,37000.0
+hibrido,Lima,FORD,2022,SUVs,Automática,19990.0
+gasolina,Lima,BMW,2025,Sedán,Automática - Secuencial,52900.0
+gasolina,Lima,HYUNDAI,2020,SUVs,Automática - Secuencial,18500.0
+gasolina,Lima,NISSAN,2020,SUVs,Automática,18490.0
+gasolina,Lima,CHEVROLET,2023,SUVs,Automática,39900.0
+gasolina,Lima,SUBARU,2021,SUVs,Automática,19000.0
+gasolina,Lima,BMW,2021,SUVs,Automática,23900.0
+diesel,Lima,KIA,2024,SUVs,Automática,36900.0
+gasolina,Lima,MERCEDES-BENZ,2023,Sedán,Automática,38900.0
+gasolina,Lima,MAZDA,2016,Hatchback,Automática,12900.0
+gasolina,Lima,AUDI,2017,Sedán,Automática,18900.0
+gasolina,Lima,FORD,2022,Pick Up,Automática,52900.0
+gasolina,Lima,AUDI,2026,SUVs,Automática - Secuencial,47900.0
+gasolina,Lima,AUDI,2026,SUVs,Automática - Secuencial,49900.0
+gasolina,Lima,BMW,2015,Hatchback,Automática,17900.0
+gasolina,Lima,TOYOTA,2026,Sedán,Automática - Secuencial,23900.0
+gasolina,Lima,HYUNDAI,2022,SUVs,Automática,28490.0
+diesel,Lima,VOLKSWAGEN,2015,Pick Up,Automática - Secuencial,23500.0
+gasolina,Lima,JEEP,2018,SUVs,Automática,23900.0
+gasolina,Lima,MINI,2024,Hatchback,Automática,28900.0
+gasolina,Lima,SUBARU,2015,Deportivo,Mecánica,23900.0
+gasolina,Lima,SUBARU,2015,SUVs,Automática,14490.0
+gasolina,Lima,JEEP,2016,SUVs,Automática,16900.0
+diesel,Lima,VOLKSWAGEN,2024,Pick Up,Automática - Secuencial,43990.0
+gasolina,Lima,JETOUR,2025,SUVs,Automática - Secuencial,22900.0
+gasolina,Lima,AUDI,2017,SUVs,Automática - Secuencial,39500.0
+gasolina,Lima,AUDI,2018,Sedán,Automática,18900.0
+hibrido,Lima,FORD,2021,SUVs,Automática,24900.0
+gasolina,Lima,JEEP,2018,SUVs,Automática,18900.0
+gasolina,Lima,KIA,2023,SUVs,Automática,33000.0
+gasolina,Lima,JEEP,2017,SUVs,Automática,13900.0
+gasolina,Lima,SUBARU,2023,SUVs,Automática,33000.0
+diesel,Lima,PEUGEOT,2024,Vans,Mecánica,12600.0
+gasolina,Lima,JAGUAR,2019,SUVs,Automática,33900.0
+gasolina,Lima,HONDA,2019,SUVs,Automática,20490.0
+gasolina,Arequipa,SUBARU,2016,SUVs,Automática - Secuencial,14900.0
+gas,Lima,TOYOTA,2022,Sedán,Automática - Secuencial,14900.0
+gasolina,Lima,VOLKSWAGEN,2026,SUVs,Automática - Secuencial,19900.0
+gasolina,Lima,MAZDA,2021,SUVs,Automática,16900.0
+gasolina,Lima,VOLVO,2014,SUVs,Automática,13500.0
+gasolina,Lima,FORD,2024,SUVs,Automática,24900.0
+gasolina,Lima,TOYOTA,2013,SUVs,Automática,26900.0
+gasolina,Lima,AUDI,2018,SUVs,Automática,23900.0
+gasolina,Arequipa,CITROEN,2021,SUVs,Automática,18500.0
+gasolina,Lima,HONDA,2024,SUVs,Automática,26900.0
+gasolina,Lima,LAND ROVER,2018,SUVs,Automática,50900.0
+gas,Lima,CHEVROLET,2024,Vans,Mecánica,13000.0
+gasolina,Lima,AUDI,2013,Sedán,Automática,10900.0
+gasolina,Lima,JEEP,2025,SUVs,Automática,25900.0
+gasolina,Lima,VOLKSWAGEN,2021,SUVs,Automática,16900.0
+gasolina,Lima,TOYOTA,2023,SUVs,Automática,26000.0
+gasolina,Lima,BMW,2020,SUVs,Automática,27000.0
+gasolina,Lima,HONDA,2017,SUVs,Automática,22990.0
+gasolina,Lima,MAZDA,2018,SUVs,Automática,14900.0
+hibrido,Lima,TOYOTA,2023,SUVs,Automática,33500.0
+gasolina,Lima,VOLKSWAGEN,2019,SUVs,Automática,16900.0
+gasolina,Lima,PORSCHE,2013,SUVs,Automática,22500.0
+gasolina,Lima,SUBARU,2013,Sedán,Automática,10500.0
+gasolina,Lima,AUDI,2017,Sedán,Automática,19500.0
+hibrido,Lima,TOYOTA,2022,SUVs,Automática - Secuencial,34000.0
+gasolina,Lima,JEEP,2024,SUVs,Automática,22900.0
+gasolina,Lima,JAC,2024,Pick Up,Automática,20500.0
+gasolina,Lima,SUBARU,2017,SUVs,Automática,17900.0
+gasolina,Lima,BMW,2022,SUVs,Automática,31600.0
+hibrido,Lima,TOYOTA,2026,SUVs,Automática - Secuencial,33000.0
+gasolina,Lima,MAZDA,2019,SUVs,Mecánica,18990.0
+gasolina,Lima,NISSAN,2024,SUVs,Automática,26490.0
+gasolina,Lima,MERCEDES-BENZ,2015,SUVs,Automática,19900.0
+gasolina,Lima,MORRIS GARAGES,2024,Sedán,Automática,17900.0
+hibrido,Lima,LAND ROVER,2024,SUVs,Automática,49990.0
+gasolina,Lima,SUBARU,2020,SUVs,Automática,18900.0
+gasolina,Lima,GEELY,2025,SUVs,Automática,24900.0
+gasolina,Lima,PORSCHE,2011,SUVs,Automática,19900.0
+gasolina,Lima,NISSAN,2019,Pick Up,Automática,21000.0
+diesel,Lima,FORD,2022,Pick Up,Mecánica,23700.0
+gasolina,Lima,CHEVROLET,2023,Sedán,Automática,12990.0
+gasolina,Lima,AUDI,2019,Sedán,Automática,22900.0
+gasolina,Lima,PORSCHE,2022,SUVs,Automática - Secuencial,85900.0
+gasolina,Lima,VOLVO,2017,SUVs,Automática - Secuencial,36900.0
+gasolina,Lima,MAZDA,2019,Sedán,Automática,17900.0
+hibrido,Lima,NISSAN,2018,Sedán,Automática,11900.0
+gasolina,Lima,VOLKSWAGEN,2021,SUVs,Automática - Secuencial,15900.0
+gasolina,Lima,BMW,2015,Sedán,Automática - Secuencial,39900.0
+gasolina,Lima,JEEP,2019,SUVs,Automática,26900.0
+gasolina,Lima,VOLKSWAGEN,2026,SUVs,Automática,23900.0
+gasolina,Lima,BMW,2022,SUVs,Automática,74900.0
+gasolina,Lima,HONDA,2024,SUVs,Automática,49900.0
+gasolina,Lima,BMW,2025,SUVs,Automática - Secuencial,46900.0
+gas,Lima,VOLKSWAGEN,2017,Sedán,Automática,12490.0
+gasolina,Lima,BMW,2017,SUVs,Automática,23900.0
+gasolina,Lima,TOYOTA,2025,SUVs,Automática,19900.0
+gasolina,Lima,BMW,2024,SUVs,Automática,45900.0
+diesel,Lima,VOLKSWAGEN,2023,Pick Up,Automática - Secuencial,46700.0
+gasolina,Lima,CHEVROLET,2020,Deportivo,Automática,43900.0
+gasolina,Lima,TOYOTA,2025,SUVs,Automática - Secuencial,29500.0
+gasolina,Lima,BMW,2020,SUVs,Automática,47900.0
+gasolina,Lima,BMW,2021,SUVs,Automática,32500.0
+gasolina,Lima,MERCEDES-BENZ,2017,Sedán,Automática,42900.0
+hibrido,Lima,LAND ROVER,2025,SUVs,Automática,69990.0
+gasolina,Lima,BMW,2013,Deportivo,Automática - Secuencial,42900.0
+gasolina,Lima,FIAT,2024,SUVs,Automática,18490.0
+gasolina,Lima,FORD,2020,SUVs,Automática,16900.0
+hibrido,Lima,TOYOTA,2024,SUVs,Automática,36000.0
+hibrido,Lima,HYUNDAI,2025,Hatchback,Automática - Secuencial,16900.0
+gasolina,Lima,CUPRA,2025,Hatchback,Automática - Secuencial,24900.0
+gasolina,Lima,SUZUKI,2019,Sedán,Automática,11490.0
+gasolina,Lima,BMW,2022,SUVs,Automática - Secuencial,49900.0
+gas,Lima,MERCEDES-BENZ,2020,SUVs,Automática - Secuencial,84900.0
+hibrido,Lima,GEELY,2026,SUVs,Automática,25790.0
+gasolina,Lima,TOYOTA,2019,SUVs,Automática,23990.0
+gasolina,Lima,MAZDA,2025,SUVs,Automática - Secuencial,31490.0
+gasolina,Lima,VOLKSWAGEN,2026,SUVs,Automática,58900.0
+gasolina,Lima,HYUNDAI,2012,SUVs,Automática,13900.0
+gasolina,Lima,HYUNDAI,2026,SUVs,Automática,22990.0
+gasolina,Lima,VOLKSWAGEN,2025,SUVs,Automática,20900.0
+hibrido,Lima,CHEVROLET,2025,SUVs,Mecánica,15900.0
+gasolina,Lima,VOLKSWAGEN,2026,SUVs,Automática,22900.0
+gasolina,Lima,SUBARU,2025,Sedán,Automática,39990.0
+gasolina,Lima,TOYOTA,2024,SUVs,Automática - Secuencial,20500.0
+gasolina,Lima,VOLKSWAGEN,2021,SUVs,Automática,18990.0
+gasolina,Lima,VOLKSWAGEN,2022,SUVs,Mecánica,13900.0
+gasolina,Lima,MERCEDES-BENZ,2018,Deportivo,Automática - Secuencial,24900.0
+gasolina,Lima,JEEP,2019,SUVs,Automática - Secuencial,29900.0
+gasolina,Lima,JEEP,2014,Deportivo,Automática - Secuencial,34900.0
+gasolina,Lima,PEUGEOT,2022,Hatchback,Mecánica,14900.0
+hibrido,Lima,TOYOTA,2025,SUVs,Automática,30900.0
+gasolina,Lima,HONDA,2022,SUVs,Automática,32900.0
+gasolina,Lima,FORD,2022,SUVs,Automática,29900.0
+gasolina,Lima,JEEP,2023,SUVs,Automática,18990.0
+gasolina,Lima,LEXUS,2015,Deportivo,Automática,46990.0
+gasolina,Lima,MERCEDES-BENZ,2022,Deportivo,Automática - Secuencial,32900.0
+gasolina,Lima,SUZUKI,2025,Hatchback,Mecánica,15000.0
+gasolina,Lima,MAZDA,2021,SUVs,Automática,18900.0
+hibrido,Lima,MERCEDES-BENZ,2023,SUVs,Automática - Secuencial,79900.0
+gasolina,Lima,BMW,2017,SUVs,Automática - Secuencial,21500.0
+gasolina,Lima,VOLKSWAGEN,2019,SUVs,Automática,26900.0
+gasolina,Lima,HONDA,2021,SUVs,Automática,27500.0
+gasolina,Lima,MERCEDES-BENZ,2026,Deportivo,Automática - Secuencial,319900.0
+gas,Arequipa,TOYOTA,2024,SUVs,Automática,20000.0
+gasolina,Lima,TOYOTA,2024,SUVs,Automática,21500.0
+gasolina,Lima,AUDI,2021,SUVs,Automática - Secuencial,47900.0
+gas,Lima,CHEVROLET,2023,Vans,Mecánica,9500.0
+gasolina,Lima,HONDA,2022,SUVs,Automática,27900.0
+gasolina,Lima,MG,2022,SUVs,Automática,15900.0
+gasolina,Lima,KIA,2024,Sedán,Automática,21490.0
+gasolina,Lima,LAND ROVER,2016,SUVs,Automática,21900.0
+gasolina,Lima,BMW,2019,Sedán,Automática - Secuencial,89990.0
+gasolina,Lima,VOLKSWAGEN,2022,SUVs,Automática,21900.0
+gasolina,Lima,VOLKSWAGEN,2022,SUVs,Automática,21500.0
+gasolina,Lima,HONDA,2019,SUVs,Automática,25000.0
+gasolina,Lima,NISSAN,2023,SUVs,Automática - Secuencial,37900.0
+gasolina,Lima,PEUGEOT,2018,SUVs,Automática,16990.0
+gasolina,Lima,PORSCHE,2023,Deportivo,Automática - Secuencial,169990.0
+hibrido,Lima,TOYOTA,2024,SUVs,Automática,26990.0
+gasolina,Lima,AUDI,2018,SUVs,Automática,17900.0
+gas,Lima,HYUNDAI,2023,SUVs,Automática,23500.0
+gasolina,Lima,MERCEDES-BENZ,2017,Sedán,Automática,23000.0
+hibrido,Lima,PORSCHE,2013,SUVs,Automática - Secuencial,21900.0
+gasolina,Lima,JEEP,2026,SUVs,Automática,31490.0
+gasolina,Lima,MERCEDES-BENZ,2011,SUVs,Automática,17000.0
+gasolina,Lima,MINI,2023,Hatchback,Automática,26500.0
+gasolina,Lima,DFSK,2024,SUVs,Automática,19900.0
+gasolina,Lima,HYUNDAI,2014,SUVs,Automática,14900.0
+gasolina,Lima,RENAULT,2022,SUVs,Automática,13990.0
+gasolina,Lima,JEEP,2015,SUVs,Automática,24800.0
+gasolina,Lima,VOLVO,2014,SUVs,Automática,15490.0
+gasolina,Lima,GEELY,2025,SUVs,Automática,19990.0
+gasolina,Lima,JEEP,2022,SUVs,Automática - Secuencial,21500.0
+gasolina,Lima,AUDI,2021,Sedán,Automática - Secuencial,25900.0
+gasolina,Lima,KIA,2027,SUVs,Automática,23290.0
+gasolina,Lima,BMW,2021,Sedán,Automática,21900.0
+gasolina,Lima,JEEP,2025,SUVs,Automática,89900.0
+gasolina,Lima,VOLVO,2022,SUVs,Automática,44990.0
+gasolina,Lima,JEEP,2024,SUVs,Automática,21900.0
+gasolina,Lima,NISSAN,2023,SUVs,Automática,19900.0
+gasolina,Lima,JEEP,2011,SUVs,Automática,15000.0
+gasolina,Lima,HYUNDAI,2022,SUVs,Automática,29990.0
+hibrido,Lima,VOLVO,2021,SUVs,Automática,36500.0
+gasolina,Lima,BMW,2019,SUVs,Automática - Secuencial,34900.0
+gasolina,Lima,VOLKSWAGEN,2026,SUVs,Automática - Secuencial,29900.0
+gasolina,Lima,MITSUBISHI,2020,SUVs,Automática,17900.0
+gasolina,Lima,MERCEDES-BENZ,1981,Deportivo,Automática,22900.0
+gasolina,Lima,TOYOTA,2024,SUVs,Automática - Secuencial,21000.0
+gasolina,Lima,NISSAN,2025,SUVs,Automática,29900.0
+hibrido,Lima,TOYOTA,2025,Sedán,Automática,22990.0
+gasolina,Lima,BMW,2024,SUVs,Automática,89991.0
+gasolina,Lima,MAZDA,2019,SUVs,Automática,21000.0
+gasolina,Lima,SUBARU,2026,SUVs,Automática,37490.0
+hibrido,Lima,VOLVO,2021,SUVs,Automática - Secuencial,44900.0
+hibrido,Lima,LAND ROVER,2025,SUVs,Automática - Secuencial,119900.0
+hibrido,Lima,MINI,2023,SUVs,Automática - Secuencial,42900.0
+gasolina,Lima,BMW,2017,Hatchback,Automática,18900.0
+gasolina,Lima,CHERY,2020,SUVs,Mecánica,10900.0
+diesel,Lima,PEUGEOT,2024,Vans,Mecánica,11150.0
+gasolina,Lima,SUBARU,2022,Deportivo,Automática,29900.0
+gasolina,Lima,BMW,2021,SUVs,Automática,24900.0
+gasolina,Lima,BMW,2015,Deportivo,Automática,16900.0
+gasolina,Lima,VOLKSWAGEN,2026,SUVs,Mecánica,19900.0
+gasolina,Lima,BMW,2016,SUVs,Automática - Secuencial,21900.0
+gasolina,Lima,VOLKSWAGEN,2024,SUVs,Automática,18900.0
+gasolina,Lima,VOLKSWAGEN,2022,Sedán,Automática,12900.0
+gasolina,Lima,MERCEDES-BENZ,2017,SUVs,Automática,41900.0
+hibrido,Lima,VOLVO,2026,SUVs,Automática,67990.0
+hibrido,Lima,TOYOTA,2025,SUVs,Automática - Secuencial,39500.0
+gasolina,Lima,MINI,2025,SUVs,Automática,45991.0
+gasolina,Lima,MERCEDES-BENZ,2016,Sedán,Automática,19900.0
+gasolina,Lima,BMW,2017,Hatchback,Automática,19900.0
+diesel,Lima,CITROEN,2023,Vans,Mecánica,10500.0
+gasolina,Lima,BMW,2018,SUVs,Automática,30900.0
+gasolina,Lima,KIA,2024,Sedán,Mecánica,11900.0
+gasolina,Lima,MERCEDES-BENZ,2021,Deportivo,Automática,30490.0
+hibrido,Lima,RENAULT,2025,SUVs,Automática,23500.0
+gasolina,Lima,JEEP,2023,SUVs,Automática - Secuencial,22900.0
+gasolina,Lima,PEUGEOT,2022,SUVs,Automática,18990.0
+gasolina,Lima,BMW,2018,SUVs,Automática,19900.0
+gasolina,Lima,AUDI,2017,Sedán,Automática - Secuencial,17900.0
+gasolina,Lima,JEEP,2018,SUVs,Automática,20900.0
+gasolina,Arequipa,SUBARU,2017,SUVs,Automática,15900.0
+hibrido,Lima,MERCEDES-BENZ,2024,SUVs,Automática,54990.0
+gasolina,Lima,FORD,2025,SUVs,Automática,55900.0
+gasolina,Lima,LAND ROVER,2017,SUVs,Automática - Secuencial,25900.0
+gasolina,Lima,NISSAN,2015,SUVs,Automática,14990.0
+gasolina,Lima,KIA,2025,Sedán,Automática,18900.0
+gasolina,Lima,MERCEDES-BENZ,2017,SUVs,Automática - Secuencial,33900.0
+gasolina,Lima,PORSCHE,2018,SUVs,Automática,46900.0
+gasolina,Lima,VOLKSWAGEN,2023,SUVs,Automática,19900.0
+gasolina,Lima,BMW,2021,Sedán,Automática,29900.0
+gasolina,Lima,AUDI,2015,Sedán,Automática,11900.0
+gasolina,Lima,VOLKSWAGEN,2018,SUVs,Automática,19900.0
+gasolina,Lima,NISSAN,2024,SUVs,Automática,25990.0
+gasolina,Lima,SUBARU,2019,SUVs,Automática,22900.0
+hibrido,Lima,CHEVROLET,2023,SUVs,Mecánica,16290.0
+gasolina,Lima,TOYOTA,2025,SUVs,Automática - Secuencial,28500.0
+gasolina,Lima,LAND ROVER,2019,SUVs,Automática,59000.0
+gasolina,Lima,VOLKSWAGEN,2023,SUVs,Automática,24900.0
+gasolina,Lima,CHEVROLET,2026,SUVs,Automática,52900.0
+gasolina,Lima,BMW,2019,SUVs,Automática,29990.0
+gasolina,Lima,AUDI,2023,SUVs,Automática - Secuencial,82990.0
+gasolina,Lima,KIA,2023,SUVs,Automática,27900.0
+hibrido,Lima,LAND ROVER,2025,SUVs,Automática,107990.0
+gasolina,Lima,BMW,2018,SUVs,Automática - Secuencial,39900.0
+gasolina,Lima,CHANGAN,2024,SUVs,Automática,19900.0
+gasolina,Lima,BMW,2013,SUVs,Automática,18990.0
+hibrido,Lima,HYUNDAI,2024,Hatchback,Automática,12490.0
+gasolina,Lima,VOLKSWAGEN,2018,SUVs,Automática,15790.0
+gasolina,Lima,MINI,2019,SUVs,Automática - Secuencial,24900.0
+hibrido,Lima,TOYOTA,2024,SUVs,Automática,29500.0
+gasolina,Lima,PEUGEOT,2026,SUVs,Automática - Secuencial,44900.0
+gas,Lima,VOLKSWAGEN,2020,SUVs,Automática,18990.0
+gasolina,Lima,AUDI,2017,SUVs,Automática,18990.0
+gasolina,Lima,BMW,2018,SUVs,Automática - Secuencial,19900.0
+electrico,Lima,BYD,2025,SUVs,Automática,15900.0
+gasolina,Lima,TOYOTA,2027,SUVs,Mecánica,17500.0
+gasolina,Lima,AUDI,2016,SUVs,Automática,20990.0
+gasolina,Lima,TOYOTA,2025,SUVs,Mecánica,19900.0
+hibrido,Lima,AUDI,2019,SUVs,Automática,49900.0
+hibrido,Lima,MERCEDES-BENZ,2025,SUVs,Automática,53990.0
+gasolina,Lima,BMW,2021,Sedán,Automática,38900.0
+gasolina,Lima,SUBARU,2022,SUVs,Automática,30000.0
+gasolina,Lima,VOLVO,2019,SUVs,Automática,25000.0
+gasolina,Lima,TOYOTA,2010,SUVs,Automática,49500.0
+gasolina,Lima,AUDI,2019,SUVs,Automática,26900.0
+gasolina,Lima,BMW,2017,SUVs,Automática - Secuencial,32500.0
+gasolina,Lima,SUZUKI,2023,SUVs,Mecánica,21500.0
+gasolina,Lima,JETOUR,2026,SUVs,Automática,29900.0
+gasolina,Lima,HYUNDAI,2026,SUVs,Automática,18490.0
+gasolina,Lima,FIAT,2023,Hatchback,Mecánica,11900.0
+gasolina,Lima,AUDI,2025,Hatchback,Automática,34900.0
+gasolina,Lima,HONDA,2024,SUVs,Automática - Secuencial,28990.0
+gasolina,Lima,HAVAL,2024,SUVs,Automática,24500.0
+gas,Lima,DFSK,2026,SUVs,Mecánica,15500.0
+gasolina,Lima,NISSAN,2023,SUVs,Automática,24500.0
+gasolina,Lima,BMW,2021,Sedán,Automática,24000.0
+gasolina,Lima,PORSCHE,2025,SUVs,Automática,71990.0
+gasolina,Lima,LAND ROVER,2023,SUVs,Automática - Secuencial,69900.0
+hibrido,Lima,HYUNDAI,2026,SUVs,Automática,30290.0
+electrico,Lima,AUDI,2025,Sedán,Automática,70990.0
+gasolina,Lima,SUZUKI,2019,SUVs,Automática,15490.0
+gasolina,Lima,DODGE,2014,Deportivo,Automática,29990.0
+gasolina,Lima,JEEP,2020,SUVs,Automática,17990.0
+diesel,Lima,MAXUS,2026,Pick Up,Automática,26900.0
+hibrido,Lima,HYUNDAI,2026,SUVs,Automática,27190.0
+gasolina,Lima,NISSAN,2026,SUVs,Automática,18990.0
+gasolina,Lima,FORD,2022,Pick Up,Automática - Secuencial,49500.0
+gasolina,Lima,SUBARU,2024,SUVs,Automática,28000.0
+hibrido,Lima,TOYOTA,2021,SUVs,Automática,31990.0
+gasolina,Lima,BMW,2020,SUVs,Automática - Secuencial,25990.0
+gasolina,Lima,BMW,2025,SUVs,Automática - Secuencial,49900.0
+gasolina,Lima,MERCEDES-BENZ,2025,Deportivo,Automática,43990.0
+gasolina,Lima,PEUGEOT,2023,SUVs,Automática,22900.0
+gasolina,Lima,MERCEDES-BENZ,2018,SUVs,Automática - Secuencial,27000.0
+gasolina,Lima,LAND ROVER,2013,SUVs,Automática - Secuencial,23000.0
+hibrido,Lima,VOLKSWAGEN,2026,Hatchback,Mecánica,14900.0
+gasolina,Lima,CHERY,2022,SUVs,Mecánica,18900.0
+gasolina,Arequipa,FORD,2026,SUVs,Automática,23900.0
+hibrido,Lima,AUDI,2021,SUVs,Automática,34900.0
+gasolina,Lima,KIA,2025,SUVs,Mecánica,17900.0
+gasolina,Lima,NISSAN,2024,SUVs,Mecánica,23800.0
+hibrido,Lima,LEXUS,2025,Sedán,Automática - Secuencial,43900.0
+gasolina,Lima,MITSUBISHI,2022,SUVs,Automática - Secuencial,29990.0
+gasolina,Lima,CHEVROLET,2025,Deportivo,Automática - Secuencial,149900.0
+gasolina,Lima,NISSAN,2016,Sedán,Automática,12900.0
+gasolina,Lima,HONDA,2025,SUVs,Automática,36900.0
+hibrido,Lima,JEEP,2024,SUVs,Automática - Secuencial,119900.0
+gasolina,Lima,CUPRA,2026,Hatchback,Automática - Secuencial,25900.0
+diesel,Lima,PEUGEOT,2025,Vans,Mecánica,17990.0
+gasolina,Arequipa,CHANGAN,2023,SUVs,Automática - Secuencial,20000.0
+gasolina,Lima,SEAT,2020,Hatchback,Automática,24900.0
+gasolina,Lima,KIA,2026,Vans,Automática,48500.0
+gasolina,Lima,MERCEDES-BENZ,2018,Sedán,Automática,20500.0
+gasolina,Lima,HONDA,2022,SUVs,Automática - Secuencial,39900.0
+gasolina,Lima,VOLKSWAGEN,2014,SUVs,Automática,13900.0
+gasolina,Lima,HONDA,2024,SUVs,Automática,28990.0
+gasolina,Lima,BMW,2021,SUVs,Automática,24990.0
+gasolina,Lima,JEEP,2022,SUVs,Automática - Secuencial,38200.0
+gasolina,Lima,CUPRA,2026,SUVs,Automática,37900.0
+gasolina,Lima,CHEVROLET,2021,Hatchback,Automática,13900.0
+gasolina,Lima,HONDA,2022,Sedán,Automática - Secuencial,23900.0
+gasolina,Lima,GEELY,2026,SUVs,Automática,25990.0
+gasolina,Lima,NISSAN,2024,SUVs,Automática,24500.0
+gasolina,Lima,HYUNDAI,2025,SUVs,Automática,23990.0
+hibrido,Lima,TOYOTA,2024,SUVs,Automática - Secuencial,43500.0
+gasolina,Lima,GAC,2024,SUVs,Automática,17990.0
+gasolina,Lima,KIA,2024,SUVs,Automática,30000.0
+gasolina,Lima,VOLKSWAGEN,2024,SUVs,Automática,25900.0
+gasolina,Lima,MERCEDES-BENZ,2017,SUVs,Automática - Secuencial,25500.0
+gasolina,Lima,NISSAN,2024,SUVs,Automática,25900.0
+hibrido,Lima,TOYOTA,2023,SUVs,Automática,38000.0
+gasolina,Lima,MAZDA,2023,SUVs,Automática,26990.0
+hibrido,Lima,MERCEDES-BENZ,2026,SUVs,Automática,111990.0
+gasolina,Lima,JEEP,2024,SUVs,Automática,26900.0
+gasolina,Lima,BMW,2022,Sedán,Automática,24490.0
+gasolina,Lima,CUPRA,2026,Hatchback,Automática,29500.0
+gasolina,Lima,PEUGEOT,2019,SUVs,Automática,21900.0
+gasolina,Lima,LAND ROVER,2017,SUVs,Automática - Secuencial,59900.0
+gasolina,Lima,SOUEAST,2026,SUVs,Automática,22900.0
+gasolina,Lima,CUPRA,2026,SUVs,Automática,39900.0
+gasolina,Lima,RENAULT,2023,SUVs,Automática - Secuencial,21490.0
+gasolina,Lima,BMW,2015,SUVs,Automática - Secuencial,30500.0
+diesel,Lima,VOLKSWAGEN,2023,Pick Up,Automática - Secuencial,38500.0
+gasolina,Lima,MINI,2025,Hatchback,Automática,43991.0
+gasolina,Lima,TOYOTA,2025,SUVs,Automática - Secuencial,79900.0
+gasolina,Lima,AUDI,2017,Hatchback,Automática,20900.0
+hibrido,Lima,MERCEDES-BENZ,2023,SUVs,Automática - Secuencial,53900.0
+gasolina,Lima,NISSAN,2020,SUVs,Automática,15900.0
+hibrido,Lima,MERCEDES-BENZ,2023,SUVs,Automática - Secuencial,95000.0
+gasolina,Lima,JEEP,2025,SUVs,Automática,33900.0
+gasolina,Lima,HONDA,2021,SUVs,Automática,30900.0
+gasolina,Lima,FORD,2020,Pick Up,Automática,66500.0
+gasolina,Lima,AUDI,2019,Hatchback,Automática,17900.0
+gasolina,Lima,VOLKSWAGEN,2026,Hatchback,Mecánica,14900.0
+gas,Lima,JAC,2024,Vans,Automática,20990.0
+gasolina,Lima,HYUNDAI,2023,Sedán,Automática,12700.0
+hibrido,Lima,JAC,2027,SUVs,Mecánica,16990.0
+gasolina,Lima,TOYOTA,2025,SUVs,Automática,23900.0
+gasolina,Lima,VOLKSWAGEN,2024,Hatchback,Automática,18900.0
+gasolina,Lima,JEEP,2025,SUVs,Automática,74900.0
+gasolina,Lima,SUZUKI,2025,SUVs,Automática,25490.0
+hibrido,Lima,TOYOTA,2026,SUVs,Automática,31900.0
+gasolina,Lima,LAND ROVER,2016,SUVs,Automática - Secuencial,58900.0
+gasolina,Lima,AUDI,2025,Sedán,Automática - Secuencial,86990.0
+gasolina,Lima,FORD,2021,SUVs,Automática,22000.0
+gasolina,Lima,MERCEDES-BENZ,2017,SUVs,Automática,22900.0
+gasolina,Lima,HYUNDAI,2024,SUVs,Automática,19790.0
+hibrido,Lima,BMW,2024,SUVs,Automática,86990.0
+gasolina,Lima,CHEVROLET,2022,SUVs,Automática,220000.0
+gas,Lima,CHEVROLET,2022,SUVs,Mecánica,12800.0
+diesel,Lima,TOYOTA,2021,Pick Up,Mecánica,25900.0
+gasolina,Lima,HONDA,2017,SUVs,Automática,19990.0
+gasolina,Lima,JEEP,2024,SUVs,Automática,24900.0
+hibrido,Lima,SUZUKI,2026,SUVs,Mecánica,21490.0
+gasolina,Lima,MAZDA,2024,Sedán,Automática,15400.0
+diesel,Lima,NISSAN,2019,Pick Up,Automática,21900.0
+gasolina,Lima,LEXUS,2019,SUVs,Automática - Secuencial,129900.0
+gasolina,Lima,HONDA,2022,Sedán,Automática,17990.0
+gasolina,Lima,FORD,2023,Pick Up,Automática - Secuencial,58990.0
+hibrido,Lima,TOYOTA,2022,SUVs,Automática - Secuencial,32500.0
+gasolina,Lima,LEXUS,2017,Hatchback,Automática,16900.0
+gasolina,Lima,JEEP,2026,SUVs,Automática,30500.0
+gasolina,Lima,MERCEDES-BENZ,2019,SUVs,Automática,24900.0
+gasolina,Lima,MERCEDES-BENZ,2024,SUVs,Automática - Secuencial,265000.0
+hibrido,Lima,GEELY,2027,SUVs,Automática,28990.0
+gasolina,Lima,MAZDA,2025,Hatchback,Automática,23500.0
+gasolina,Lima,RAM,2025,Pick Up,Automática,72990.0
+diesel,Lima,GREAT WALL,2027,Pick Up,Automática,30000.0
+gasolina,Lima,FORD,2019,SUVs,Automática - Secuencial,33900.0
+hibrido,Lima,HYUNDAI,2026,SUVs,Mecánica,28990.0
+gasolina,Lima,VOLKSWAGEN,2020,Sedán,Automática - Secuencial,18900.0
+gas,Lima,JETOUR,2027,SUVs,Mecánica,19900.0
+gas,Lima,CHEVROLET,2015,Sedán,Automática,11500.0
+gasolina,Lima,CHEVROLET,2013,Sedán,Mecánica,11900.0
+gasolina,Lima,BMW,2013,Deportivo,Automática - Secuencial,39000.0
+diesel,Lima,TOYOTA,2027,SUVs,Mecánica,59900.0
+gasolina,Lima,HONDA,2023,SUVs,Automática,33490.0
+gasolina,Lima,MAZDA,2015,Hatchback,Automática,11900.0
+diesel,Lima,PEUGEOT,2024,Vans,Mecánica,11000.0
+gasolina,Arequipa,TOYOTA,2023,SUVs,Automática - Secuencial,28000.0
+gasolina,Lima,MAZDA,2026,Hatchback,Automática,24490.0
+gasolina,Lima,JEEP,2025,SUVs,Automática,28990.0
+gasolina,Lima,BMW,2023,Hatchback,Automática,24900.0
+hibrido,Lima,LEXUS,2023,SUVs,Automática,55000.0
+gasolina,Lima,AUDI,2023,SUVs,Automática - Secuencial,34900.0
+gasolina,Lima,MAZDA,2024,SUVs,Automática,46990.0
+gasolina,Lima,PORSCHE,2025,SUVs,Automática - Secuencial,77900.0
+gasolina,Lima,MERCEDES-BENZ,2018,Sedán,Automática,55900.0
+hibrido,Lima,LEXUS,2025,SUVs,Automática - Secuencial,79900.0
+gasolina,Lima,DODGE,2017,SUVs,Automática,18900.0
+hibrido,Lima,BMW,2023,SUVs,Automática - Secuencial,154990.0
+gasolina,Lima,AUDI,2017,SUVs,Automática,17900.0
+gasolina,Lima,VOLVO,2020,SUVs,Automática - Secuencial,28900.0
+diesel,Lima,NISSAN,2022,Pick Up,Mecánica,23900.0
+gasolina,Lima,MITSUBISHI,2023,SUVs,Automática,18500.0
+gasolina,Lima,SUBARU,2025,SUVs,Automática,52000.0
+gasolina,Lima,CHERY,2023,SUVs,Automática,20900.0
+hibrido,Lima,TOYOTA,2026,SUVs,Automática - Secuencial,40500.0
+gasolina,Lima,GEELY,2026,SUVs,Automática,30990.0
+gasolina,Lima,PEUGEOT,2025,SUVs,Automática,43990.0
+hibrido,Lima,TOYOTA,2020,SUVs,Automática - Secuencial,25900.0
+gasolina,Lima,FORD,2013,Pick Up,Automática,12900.0
+gasolina,Lima,PEUGEOT,2023,SUVs,Automática,21990.0
+hibrido,Lima,TOYOTA,2023,SUVs,Automática,24800.0
+gasolina,Lima,JAGUAR,2019,SUVs,Automática,36900.0
+gasolina,Lima,AUDI,2023,Hatchback,Automática - Secuencial,229000.0
+gasolina,Lima,LEXUS,2019,SUVs,Automática,25990.0
+gasolina,Lima,VOLVO,2019,SUVs,Automática,29990.0
+gasolina,Lima,SUBARU,2018,Sedán,Automática,14900.0
+gasolina,Arequipa,JEEP,2026,SUVs,Automática,26000.0
+gasolina,Arequipa,VOLKSWAGEN,2015,SUVs,Automática - Secuencial,15900.0
+hibrido,Lima,MERCEDES-BENZ,2020,SUVs,Automática - Secuencial,50900.0
+gasolina,Lima,TOYOTA,2024,SUVs,Automática - Secuencial,18900.0
+gasolina,Lima,MAZDA,2020,SUVs,Automática,17900.0
+diesel,Lima,JEEP,2015,SUVs,Automática - Secuencial,26500.0
+gasolina,Lima,CUPRA,2025,SUVs,Automática,33900.0
+diesel,Lima,FORD,2026,Pick Up,Mecánica,32990.0
+gasolina,Lima,LAND ROVER,2025,SUVs,Automática - Secuencial,140000.0
+gasolina,Lima,JEEP,2023,SUVs,Automática,25900.0
+gasolina,Lima,LEXUS,2018,SUVs,Automática - Secuencial,68900.0
+hibrido,Lima,GEELY,2025,SUVs,Automática,28990.0
+hibrido,Lima,AUDI,2023,SUVs,Automática - Secuencial,45990.0
+gasolina,Lima,HYUNDAI,2024,SUVs,Automática,69900.0
+gasolina,Arequipa,VOLKSWAGEN,2017,Sedán,Mecánica,12900.0
+gasolina,Lima,FORD,2016,Deportivo,Mecánica,112500.0
+gasolina,Lima,PEUGEOT,2024,SUVs,Automática - Secuencial,29990.0
+gasolina,Lima,AUDI,2017,Sedán,Automática,20500.0
+gasolina,Lima,VOLVO,2013,SUVs,Automática - Secuencial,15900.0
+gasolina,Lima,BMW,2014,Deportivo,Automática,36000.0
+hibrido,Lima,TOYOTA,2021,SUVs,Automática - Secuencial,28000.0
+gasolina,Lima,BMW,2018,SUVs,Automática - Secuencial,38900.0
+gasolina,Lima,PORSCHE,2024,SUVs,Automática - Secuencial,69900.0
+gasolina,Lima,MERCEDES-BENZ,2018,SUVs,Automática,43500.0
+gasolina,Lima,AUDI,2014,Hatchback,Automática,15900.0
+gasolina,Lima,BMW,2010,SUVs,Automática - Secuencial,23900.0
+gasolina,Lima,PORSCHE,2024,SUVs,Automática,85900.0
+gasolina,Lima,CHERY,2025,SUVs,Automática,27990.0
+gasolina,Lima,AUDI,2024,SUVs,Automática,47900.0
+gasolina,Lima,MERCEDES-BENZ,2022,Sedán,Automática,37990.0
+gasolina,Lima,BMW,2023,Sedán,Automática,28900.0
+hibrido,Lima,HYUNDAI,2022,SUVs,Automática,17290.0
+gasolina,Lima,KIA,2023,Sedán,Automática,16900.0
+gasolina,Lima,JEEP,2014,SUVs,Automática,13490.0
+gasolina,Lima,JEEP,2023,SUVs,Automática - Secuencial,31900.0
+gasolina,Lima,HYUNDAI,2023,SUVs,Automática,28800.0
+hibrido,Lima,VOLKSWAGEN,2022,Hatchback,Automática - Secuencial,14900.0
+gasolina,Lima,NISSAN,2021,SUVs,Automática - Secuencial,57900.0
+gasolina,Lima,VOLKSWAGEN,2024,SUVs,Automática,26500.0
+gasolina,Lima,CHEVROLET,2022,SUVs,Automática - Secuencial,18490.0
+gasolina,Lima,SUBARU,2014,Sedán,Automática,11900.0
+hibrido,Lima,MERCEDES-BENZ,2025,SUVs,Automática,128900.0
+gasolina,Lima,KIA,2024,SUVs,Automática - Secuencial,31900.0
+gasolina,Lima,JEEP,2016,SUVs,Automática,12990.0
+gasolina,Lima,JEEP,2020,SUVs,Automática,39200.0
+gasolina,Lima,MERCEDES-BENZ,2023,Deportivo,Automática,37990.0
+gasolina,Lima,BMW,2023,SUVs,Automática - Secuencial,77900.0
+gasolina,Lima,HYUNDAI,2023,SUVs,Automática,21490.0
+gasolina,Lima,BMW,2018,Deportivo,Automática,23900.0
+gasolina,Lima,CHANGAN,2023,SUVs,Automática,14900.0
+diesel,Lima,TOYOTA,2023,SUVs,Mecánica,51000.0
+gasolina,Lima,MAZDA,2025,SUVs,Automática,45990.0
+gasolina,Lima,AUDI,2014,Sedán,Automática,14495.0
+gasolina,Lima,BMW,2021,Sedán,Automática,27900.0
+hibrido,Lima,VOLVO,2023,SUVs,Automática,48900.0
+gasolina,Lima,SUBARU,2024,SUVs,Automática,34900.0
+gasolina,Lima,MERCEDES-BENZ,2022,Sedán,Automática - Secuencial,38000.0
+gasolina,Lima,SUZUKI,2025,SUVs,Mecánica,21490.0
+gasolina,Lima,BMW,2022,Hatchback,Automática,24490.0
+gasolina,Lima,HONDA,2024,SUVs,Automática,19500.0
+gas,Lima,TOYOTA,2025,SUVs,Automática,23500.0
+gasolina,Lima,BMW,2020,SUVs,Automática - Secuencial,34900.0
+hibrido,Lima,TOYOTA,2023,SUVs,Automática,24500.0
+gasolina,Lima,HONDA,2021,SUVs,Automática,32900.0
+gasolina,Lima,AUDI,2023,SUVs,Automática - Secuencial,69000.0
+gasolina,Lima,PORSCHE,2021,SUVs,Automática,85000.0
+gasolina,Lima,TOYOTA,2017,SUVs,Automática,40500.0
+electrico,Lima,BYD,2023,SUVs,Automática,14900.0
+gasolina,Lima,BMW,2017,Sedán,Automática,16900.0
+gasolina,Lima,JEEP,2024,SUVs,Automática,21990.0
+gasolina,Lima,AUDI,2023,SUVs,Automática,52900.0
+gasolina,Lima,MERCEDES-BENZ,2020,Sedán,Automática,27990.0
+gasolina,Lima,HAVAL,2022,SUVs,Automática,14500.0
+diesel,Lima,VOLKSWAGEN,2021,Pick Up,Automática,26900.0
+gasolina,Lima,FORD,2022,SUVs,Automática,16990.0
+gasolina,Lima,PORSCHE,2024,SUVs,Automática,86900.0
+gasolina,Lima,TOYOTA,2026,SUVs,Mecánica,34500.0
+electrico,Lima,PORSCHE,2023,Deportivo,Automática - Secuencial,119990.0
+gasolina,Lima,RENAULT,2021,SUVs,Mecánica,8500.0
+gasolina,Lima,AUDI,2020,SUVs,Automática - Secuencial,19900.0
+gasolina,Lima,HONDA,2024,SUVs,Automática,34900.0
+gasolina,Lima,TOYOTA,2023,SUVs,Automática,52900.0
+hibrido,Lima,KIA,2023,SUVs,Mecánica,15900.0
+gasolina,Lima,VOLKSWAGEN,2021,SUVs,Automática - Secuencial,27900.0
+gas,Lima,SSANGYONG,2021,SUVs,Automática,12990.0
+hibrido,Lima,LAND ROVER,2024,SUVs,Automática - Secuencial,58900.0
+gasolina,Lima,MERCEDES-BENZ,2019,Hatchback,Automática,19900.0
+hibrido,Lima,LAND ROVER,2022,SUVs,Automática,44900.0
+gasolina,Lima,HONDA,2024,SUVs,Automática,54900.0
+gasolina,Lima,LAND ROVER,2018,SUVs,Automática - Secuencial,32000.0
+hibrido,Lima,RENAULT,2025,SUVs,Automática,40000.0
+gasolina,Lima,JEEP,2025,SUVs,Mecánica,20390.0
+gasolina,Lima,HONDA,2023,SUVs,Automática - Secuencial,33490.0
+gasolina,Lima,BMW,2017,Hatchback,Automática,13900.0
+gasolina,Lima,JEEP,2020,SUVs,Automática,17900.0
+hibrido,Arequipa,TOYOTA,2025,SUVs,Automática - Secuencial,29500.0
+gasolina,Lima,JEEP,2019,SUVs,Automática,13490.0
+hibrido,Lima,TOYOTA,2026,SUVs,Automática - Secuencial,33500.0
+diesel,Lima,MERCEDES-BENZ,2015,Vans,Mecánica,28900.0
+gasolina,Lima,FORD,2027,SUVs,Automática,27900.0
+gasolina,Lima,GEELY,2026,SUVs,Automática - Secuencial,20990.0
+gasolina,Lima,HONDA,2017,SUVs,Automática,25000.0
+hibrido,Lima,TOYOTA,2025,SUVs,Automática - Secuencial,38500.0
+hibrido,Lima,MERCEDES-BENZ,2024,SUVs,Automática,149990.0
+gasolina,Lima,LEXUS,2018,SUVs,Automática - Secuencial,75000.0
+gasolina,Lima,VOLKSWAGEN,2023,SUVs,Automática,42500.0
+gasolina,Lima,MG,2020,Hatchback,Automática,12900.0
+gasolina,Lima,VOLVO,2022,SUVs,Automática - Secuencial,28490.0
+gasolina,Lima,FORD,2022,SUVs,Automática,27200.0
+diesel,Lima,MITSUBISHI,2023,Pick Up,Mecánica,24400.0
+gasolina,Lima,MAZDA,2024,SUVs,Automática,27900.0
+gas,Lima,JEEP,2021,SUVs,Automática - Secuencial,39900.0
+gas,Lima,MG,2024,SUVs,Mecánica,12970.0
+gasolina,Lima,AUDI,2012,Sedán,Automática - Secuencial,13900.0
+gasolina,Lima,TOYOTA,2027,SUVs,Mecánica,15900.0
+gasolina,Lima,TOYOTA,2020,Hatchback,Automática,19500.0
+gasolina,Lima,AUDI,2020,Sedán,Automática,24900.0
+gasolina,Lima,MAZDA,2027,SUVs,Automática,35990.0
+hibrido,Lima,CHEVROLET,2024,Vans,Mecánica,13250.0
+hibrido,Lima,MERCEDES-BENZ,2023,Sedán,Automática - Secuencial,69900.0
+gasolina,Lima,AUDI,2013,SUVs,Automática,15500.0
+diesel,Lima,PEUGEOT,2024,Vans,Mecánica,10900.0
+diesel,Lima,KIA,2023,SUVs,Automática - Secuencial,40900.0
+gasolina,Lima,MERCEDES-BENZ,2018,SUVs,Automática,45900.0
+gasolina,Lima,AUDI,2024,SUVs,Automática - Secuencial,29900.0
+gasolina,Lima,MERCEDES-BENZ,2021,SUVs,Automática - Secuencial,38900.0
+gas,Lima,NISSAN,2025,Sedán,Automática,17900.0
+gasolina,Lima,VOLKSWAGEN,2024,Hatchback,Automática,16900.0
+gasolina,Lima,MERCEDES-BENZ,2017,Sedán,Automática,15900.0
+gasolina,Lima,AUDI,2020,Hatchback,Automática,19900.0
+gasolina,Lima,KIA,2022,SUVs,Automática,27990.0
+hibrido,Lima,TOYOTA,2021,SUVs,Automática,29500.0
+gasolina,Lima,HONDA,2022,SUVs,Automática,28990.0
+gasolina,Lima,AUDI,2020,SUVs,Automática,36900.0
+gasolina,Lima,HYUNDAI,2026,Hatchback,Automática,17900.0
+gas,Ica,KIA,2010,Sedán,Mecánica,50000.0
+gasolina,Lima,VOLKSWAGEN,2018,Hatchback,Automática,17900.0
+gasolina,Lima,JETOUR,2025,SUVs,Automática,32900.0
+gasolina,Arequipa,VOLKSWAGEN,2023,SUVs,Automática,19990.0
+gasolina,Lima,NISSAN,2021,SUVs,Automática,17900.0
+gasolina,Lima,TOYOTA,2022,Hatchback,Automática,10900.0
+hibrido,Lima,TOYOTA,2025,SUVs,Automática - Secuencial,28000.0
+gasolina,Lima,FORD,2023,SUVs,Automática,54900.0
+gasolina,Lima,MITSUBISHI,2026,SUVs,Automática,21790.0
+gasolina,Lima,FORD,2018,SUVs,Automática,15000.0
+hibrido,Lima,TOYOTA,2022,SUVs,Automática,25000.0
+gasolina,Arequipa,VOLKSWAGEN,2019,SUVs,Automática - Secuencial,19900.0
+gasolina,Lima,MAZDA,2018,Hatchback,Automática,14900.0
+hibrido,Lima,TOYOTA,2018,Hatchback,Automática,15000.0
+gasolina,Lima,LAND ROVER,2019,SUVs,Automática - Secuencial,60000.0
+gasolina,Lima,TOYOTA,2024,Sedán,Automática,19900.0
+gasolina,Lima,FORD,2024,SUVs,Automática,24990.0
+gasolina,Lima,MINI,2025,SUVs,Automática,58500.0
+gasolina,Lima,HYUNDAI,2015,SUVs,Mecánica,14990.0
+gasolina,Lima,JEEP,2023,SUVs,Automática,21900.0
+hibrido,Lima,HYUNDAI,2026,SUVs,Automática,25990.0
+gasolina,Lima,BMW,2017,Sedán,Automática,19900.0
+gasolina,Lima,HONDA,2024,SUVs,Automática,52900.0
+gasolina,Lima,CATERHAM,2014,Deportivo,Mecánica,39900.0
+gasolina,Lima,HONDA,2020,SUVs,Automática,23900.0
+gasolina,Lima,BMW,2022,SUVs,Automática,83991.0
+gasolina,Lima,MERCEDES-BENZ,2021,Hatchback,Automática,24000.0
+gasolina,Lima,NISSAN,2024,SUVs,Automática - Secuencial,26500.0
+gas,Lima,HYUNDAI,2026,SUVs,Automática,23990.0
+gasolina,Lima,HONDA,2023,SUVs,Automática,16990.0
+electrico,Lima,VOLVO,2025,SUVs,Automática,58990.0
+electrico,Lima,AUDI,2022,SUVs,Automática,58000.0
+gasolina,Lima,VOLVO,2024,SUVs,Automática,45990.0
+gasolina,Lima,BMW,2023,SUVs,Automática,88800.0
+gasolina,Lima,VOLKSWAGEN,2022,SUVs,Automática,24490.0
+hibrido,Lima,FORD,2023,SUVs,Automática,25500.0
+hibrido,Lima,LEXUS,2023,SUVs,Automática - Secuencial,43900.0
+gasolina,Lima,AUDI,2021,SUVs,Automática - Secuencial,25900.0
+gasolina,Lima,PORSCHE,2021,Deportivo,Automática - Secuencial,92500.0
+gasolina,Lima,BMW,2017,SUVs,Automática,19500.0
+gasolina,Lima,CHERY,2023,SUVs,Mecánica,14900.0
+gas,Lima,CHERY,2026,SUVs,Mecánica,15900.0
+gasolina,Lima,MAZDA,2020,Sedán,Automática - Secuencial,17900.0
+gasolina,Lima,LAND ROVER,2018,SUVs,Automática,87000.0
+gasolina,Lima,CHEVROLET,2024,SUVs,Automática,21490.0
+gasolina,Lima,VOLKSWAGEN,2024,SUVs,Automática,23900.0
+gasolina,Lima,JETOUR,2026,SUVs,Automática,18600.0
+gasolina,Lima,VOLKSWAGEN,2023,SUVs,Automática - Secuencial,34900.0
+gasolina,Lima,GEELY,2026,SUVs,Automática,20990.0
+gasolina,Lima,CHEVROLET,2021,SUVs,Mecánica,16900.0
+gasolina,Lima,MAZDA,2015,SUVs,Automática,15500.0
+gasolina,Lima,MERCEDES-BENZ,2017,SUVs,Automática,19900.0
+gasolina,Lima,VOLVO,2020,SUVs,Automática - Secuencial,39900.0
+gasolina,Lima,MAZDA,2015,SUVs,Mecánica,12600.0
+gasolina,Lima,JEEP,2021,SUVs,Automática,21990.0
+gasolina,Lima,JEEP,2021,SUVs,Automática,23000.0
+gas,Lima,CHEVROLET,2023,Vans,Mecánica,11990.0
+gasolina,Lima,BMW,2021,SUVs,Automática,30990.0
+diesel,Lima,NISSAN,2023,Pick Up,Mecánica,23999.0
+gasolina,Lima,TOYOTA,2024,SUVs,Mecánica,20000.0
+gasolina,Lima,BMW,2012,SUVs,Automática - Secuencial,19900.0
+hibrido,Lima,SUZUKI,2026,SUVs,Automática,19990.0
+gasolina,Lima,JAGUAR,2019,SUVs,Automática,32900.0
+gasolina,Lima,LAND ROVER,2021,SUVs,Automática,38500.0
+gasolina,Lima,AUDI,2024,SUVs,Automática,35900.0
+hibrido,Lima,TOYOTA,2023,SUVs,Automática,34500.0
+hibrido,Lima,LAND ROVER,2021,SUVs,Automática,49990.0
+hibrido,Lima,MERCEDES-BENZ,2026,Deportivo,Automática,69990.0
+gasolina,Lima,JEEP,2005,SUVs,Automática - Secuencial,11500.0
+gasolina,Lima,MAZDA,2020,SUVs,Automática - Secuencial,25900.0
+gasolina,Lima,AUDI,2021,SUVs,Automática,44000.0
+gasolina,Lima,TOYOTA,2023,Sedán,Automática - Secuencial,21500.0
+hibrido,Lima,JETOUR,2026,SUVs,Automática,38900.0
+hibrido,Lima,MERCEDES-BENZ,2022,Hatchback,Automática - Secuencial,63500.0
+gasolina,Lima,CHEVROLET,2025,Deportivo,Automática - Secuencial,219900.0
+gasolina,Lima,BMW,2017,SUVs,Automática - Secuencial,27900.0
+gasolina,Lima,AUDI,2024,Sedán,Automática,28900.0
+gasolina,Lima,MAZDA,2021,Sedán,Automática,17600.0
+gasolina,Arequipa,MERCEDES-BENZ,2018,Sedán,Automática - Secuencial,20900.0
+gas,Lima,HYUNDAI,2025,SUVs,Automática,27990.0
+hibrido,Lima,HYUNDAI,2024,SUVs,Mecánica,23790.0
+gasolina,Lima,VOLKSWAGEN,2026,SUVs,Automática,21900.0
+hibrido,Lima,TOYOTA,2025,SUVs,Automática - Secuencial,22000.0
+gasolina,Lima,HONDA,2021,SUVs,Automática,31900.0
+gasolina,Lima,SEAT,2026,SUVs,Automática,30900.0
+electrico,Lima,BMW,2024,SUVs,Automática,89990.0
+gasolina,Lima,JEEP,2021,SUVs,Automática,33500.0
+diesel,Lima,HYUNDAI,2023,Vans,Mecánica,22790.0
+gasolina,Lima,CHERY,2024,SUVs,Automática,19900.0
+gasolina,Arequipa,VOLKSWAGEN,2021,SUVs,Automática - Secuencial,17900.0
+gasolina,Lima,MERCEDES-BENZ,2018,Sedán,Automática,18900.0
+gasolina,Lima,CHERY,2023,SUVs,Automática,17900.0
+gasolina,Lima,JEEP,2014,SUVs,Automática,15490.0
+gasolina,Lima,MERCEDES-BENZ,2016,Sedán,Automática,16900.0
+gasolina,Lima,MERCEDES-BENZ,2019,SUVs,Automática - Secuencial,32900.0
+gasolina,Lima,LAND ROVER,2017,SUVs,Automática - Secuencial,25990.0
+gasolina,Lima,SUBARU,2018,Hatchback,Automática - Secuencial,16500.0
+hibrido,Lima,MERCEDES-BENZ,2024,SUVs,Automática - Secuencial,149900.0
+gasolina,Lima,JEEP,2023,SUVs,Automática,23900.0
+gasolina,Lima,PEUGEOT,2019,SUVs,Automática,17900.0
+gasolina,Lima,KIA,2023,SUVs,Automática - Secuencial,25900.0
+gasolina,Lima,TOYOTA,2019,Sedán,Automática,18000.0
+gasolina,Lima,CUPRA,2024,SUVs,Automática,36900.0
+gasolina,Lima,AUDI,2019,SUVs,Automática - Secuencial,35000.0
+gasolina,Lima,RENAULT,2020,SUVs,Automática,14690.0
+gasolina,Lima,BMW,2024,Hatchback,Automática,27900.0
+gasolina,Lima,FORD,2017,SUVs,Automática,23990.0
+gasolina,Lima,SUBARU,2024,SUVs,Automática,25990.0
+gasolina,Lima,TOYOTA,2024,SUVs,Mecánica,15500.0
+gasolina,Lima,MINI,2018,Hatchback,Automática,19900.0
+gasolina,Lima,MERCEDES-BENZ,2022,Deportivo,Automática,32900.0
+gasolina,Lima,SUBARU,2021,SUVs,Automática,35900.0
+gasolina,Lima,JEEP,2023,SUVs,Automática,33000.0
+gasolina,Lima,NISSAN,2016,SUVs,Automática,16900.0
+gasolina,Lima,AUDI,2017,Station Wagon,Automática - Secuencial,84900.0
+gasolina,Lima,JEEP,2022,SUVs,Automática,24900.0
+gasolina,Lima,CHEVROLET,2017,SUVs,Automática,19900.0
+gasolina,Lima,VOLKSWAGEN,2025,SUVs,Automática,53900.0
+gasolina,Lima,BMW,2020,SUVs,Automática,52900.0
+diesel,Lima,PEUGEOT,2024,Vans,Mecánica,11400.0
+gasolina,Lima,BMW,2020,Hatchback,Automática,19900.0
+gasolina,Lima,VOLKSWAGEN,2022,SUVs,Automática,18990.0
+diesel,Lima,RAM,2020,Pick Up,Automática,109900.0
+gasolina,Lima,PEUGEOT,2022,SUVs,Mecánica,16990.0
+gasolina,Lima,CUPRA,2026,Hatchback,Automática,35000.0
+gasolina,Lima,MERCEDES-BENZ,2018,Sedán,Automática - Secuencial,22500.0
+hibrido,Lima,LEXUS,2024,SUVs,Automática - Secuencial,72900.0
+hibrido,Lima,TOYOTA,2021,SUVs,Automática - Secuencial,25900.0
+gasolina,Lima,RAM,2020,Pick Up,Automática - Secuencial,58900.0
+gasolina,Lima,MASERATI,2021,SUVs,Automática - Secuencial,72500.0
+hibrido,Lima,SUZUKI,2026,SUVs,Automática,22500.0
+gasolina,Lima,DODGE,2019,SUVs,Automática,21900.0
+electrico,Lima,JAC,2025,SUVs,Automática,24500.0
+gasolina,Lima,SUBARU,2020,SUVs,Automática,21900.0
+gasolina,Lima,BMW,2019,Hatchback,Automática,32900.0
+gasolina,Lima,HAVAL,2022,SUVs,Automática,21900.0
+gasolina,Lima,LEXUS,2016,SUVs,Automática - Secuencial,75000.0
+gasolina,Lima,PORSCHE,2019,Sedán,Automática - Secuencial,115000.0
+hibrido,Lima,MERCEDES-BENZ,2023,SUVs,Automática,122990.0
+gasolina,Lima,TOYOTA,2025,SUVs,Automática - Secuencial,19900.0
+gasolina,Lima,BMW,2026,SUVs,Automática,53900.0
+gasolina,Lima,TOYOTA,2026,Pick Up,Automática - Secuencial,79900.0
+gasolina,Lima,VOLKSWAGEN,2020,Sedán,Automática,18900.0
+gasolina,Lima,MERCEDES-BENZ,2017,Sedán,Automática,24500.0
+gasolina,Lima,VOLKSWAGEN,2022,SUVs,Automática - Secuencial,21900.0
+gasolina,Lima,BMW,2021,SUVs,Automática - Secuencial,72900.0
+gasolina,Lima,GEELY,2026,SUVs,Automática,27990.0
+gasolina,Lima,BMW,2016,SUVs,Automática,18900.0
+gasolina,Lima,NISSAN,2024,Pick Up,Automática,33900.0
+hibrido,Lima,KIA,2025,SUVs,Automática,23900.0
+gasolina,Lima,KIA,2022,SUVs,Automática,15990.0
+gasolina,Lima,BMW,2017,SUVs,Automática,17900.0
+gas,Lima,HYUNDAI,2026,SUVs,Automática,24790.0
+electrico,Lima,AUDI,2023,SUVs,Automática,54990.0
+gasolina,Lima,AUDI,2019,Hatchback,Automática,22500.0
+gasolina,Lima,CHEVROLET,2018,SUVs,Automática,14900.0
+gasolina,Lima,LEXUS,2012,SUVs,Automática - Secuencial,49900.0
+gasolina,Lima,VOLVO,2019,SUVs,Automática,31000.0
+gasolina,Lima,TOYOTA,2022,SUVs,Automática,24000.0
+gasolina,Lima,AUDI,2017,Sedán,Automática,18200.0
+gasolina,Lima,FORD,2019,SUVs,Automática,25900.0
+gasolina,Lima,BMW,2017,SUVs,Automática - Secuencial,27500.0
+gasolina,Lima,MERCEDES-BENZ,2014,Hatchback,Automática - Secuencial,13000.0
+gasolina,Lima,FORD,2021,SUVs,Automática,16500.0
+gasolina,Lima,VOLKSWAGEN,2022,SUVs,Automática,20900.0
+hibrido,Lima,FORD,2022,SUVs,Automática,31000.0
+gasolina,Lima,MERCEDES-BENZ,2024,SUVs,Automática,41990.0
+gasolina,Lima,VOLKSWAGEN,2022,SUVs,Automática,17900.0
+gasolina,Lima,CHERY,2023,SUVs,Automática,18900.0
+gas,Lima,HYUNDAI,2026,SUVs,Mecánica,29490.0
+gasolina,Lima,BMW,2023,SUVs,Automática - Secuencial,68000.0
+gasolina,Lima,VOLKSWAGEN,2023,SUVs,Automática,26900.0
+diesel,Lima,TOYOTA,2023,Pick Up,Mecánica,35500.0
+hibrido,Lima,MERCEDES-BENZ,2024,SUVs,Automática,52900.0
+gasolina,Arequipa,MERCEDES-BENZ,2015,Hatchback,Mecánica,14900.0
+gasolina,Lima,MINI,2015,Hatchback,Automática,18900.0
+gasolina,Lima,VOLKSWAGEN,2024,SUVs,Automática,21900.0
+hibrido,Lima,HYUNDAI,2026,SUVs,Automática,31790.0
+diesel,Lima,MAZDA,2023,Pick Up,Automática,31000.0
+gasolina,Lima,BMW,2014,SUVs,Automática,15900.0
+gasolina,Lima,MINI,2027,Hatchback,Automática,32000.0
+diesel,Lima,FORD,2023,Pick Up,Mecánica,29800.0
+gasolina,Lima,FORD,2025,SUVs,Automática,24490.0
+gasolina,Lima,BMW,2018,SUVs,Automática,44990.0
+gasolina,Lima,JEEP,2019,SUVs,Automática - Secuencial,25990.0
+gasolina,Lima,MAZDA,2023,SUVs,Automática,21290.0
+gasolina,Lima,AUDI,2016,SUVs,Automática,15900.0
+gasolina,Lima,PORSCHE,2018,SUVs,Automática - Secuencial,44900.0
+gasolina,Lima,JEEP,2014,SUVs,Automática,12900.0
+gasolina,Lima,GEELY,2025,SUVs,Automática,25990.0
+gasolina,Lima,LAMBORGHINI,2024,Deportivo,Automática,500000.0
+gasolina,Lima,BMW,2022,SUVs,Automática,31990.0
+gasolina,Lima,LAND ROVER,2025,SUVs,Automática,84990.0
+gasolina,Arequipa,VOLKSWAGEN,2022,SUVs,Automática - Secuencial,16900.0
+gasolina,Lima,VOLKSWAGEN,2027,Pick Up,Mecánica,16900.0
+gasolina,Lima,TOYOTA,2015,Sedán,Automática,15500.0
+gasolina,Lima,BMW,2025,SUVs,Automática,59000.0
+gasolina,Lima,TOYOTA,2024,SUVs,Automática - Secuencial,15200.0
+gasolina,Lima,RENAULT,2025,SUVs,Automática,26900.0
+hibrido,Lima,TOYOTA,2022,SUVs,Automática - Secuencial,34990.0
+gasolina,Lima,AUDI,2023,SUVs,Automática - Secuencial,45900.0
+hibrido,Lima,HYUNDAI,2024,Sedán,Automática,17490.0
+gasolina,Arequipa,VOLKSWAGEN,2018,SUVs,Automática,18900.0
+hibrido,Lima,KIA,2023,SUVs,Automática,23900.0
+gasolina,Lima,JEEP,2023,SUVs,Automática,24990.0
+hibrido,Lima,HYUNDAI,2024,SUVs,Automática - Secuencial,20490.0
+diesel,Lima,NISSAN,2022,Pick Up,Automática - Secuencial,29900.0
+gasolina,Lima,MITSUBISHI,2023,SUVs,Automática,18900.0
+gasolina,Lima,MERCEDES-BENZ,2016,SUVs,Automática,32900.0
+gasolina,Lima,VOLKSWAGEN,2020,SUVs,Automática,19900.0
+gasolina,Lima,HONDA,2021,SUVs,Automática,27900.0
+hibrido,Lima,LEXUS,2019,SUVs,Automática - Secuencial,31900.0
+gasolina,Lima,FORD,2023,SUVs,Automática,21900.0
+electrico,Lima,BMW,2024,Deportivo,Automática,65990.0
+gasolina,Lima,CHEVROLET,2024,SUVs,Automática,13490.0
+gasolina,Lima,TOYOTA,2026,SUVs,Automática,23000.0
+gasolina,Lima,NISSAN,2024,Sedán,Automática,14900.0
+gasolina,Lima,FORD,2024,SUVs,Automática,43900.0
+gasolina,Lima,FORD,2023,SUVs,Automática,27900.0
+hibrido,Lima,VOLVO,2022,SUVs,Automática - Secuencial,51900.0
+gasolina,Arequipa,SUBARU,2020,SUVs,Automática,24900.0
+gasolina,Lima,KIA,2020,SUVs,Automática,16990.0
+gasolina,Lima,HYUNDAI,2022,SUVs,Automática,23490.0
+gasolina,Lima,NISSAN,2019,SUVs,Automática,24900.0
+gasolina,Lima,VOLKSWAGEN,2023,Pick Up,Mecánica,13900.0
+gasolina,Lima,JEEP,2019,SUVs,Automática,25600.0
+gasolina,Lima,JEEP,2018,SUVs,Automática - Secuencial,23900.0
+gasolina,Lima,PEUGEOT,2026,SUVs,Automática,43990.0
+gasolina,Lima,MERCEDES-BENZ,2017,SUVs,Automática,38990.0
+gasolina,Lima,TOYOTA,2023,Sedán,Automática,26900.0
+gasolina,Lima,JEEP,2019,SUVs,Automática,23900.0
+gasolina,Lima,NISSAN,2023,SUVs,Automática,23900.0
+gasolina,Lima,MERCEDES-BENZ,2019,SUVs,Automática,21900.0
+gasolina,Lima,AUDI,2024,SUVs,Automática - Secuencial,47900.0
+gasolina,Lima,BMW,2024,Hatchback,Automática,29900.0
+gasolina,Lima,TOYOTA,2008,SUVs,Mecánica,29900.0
+hibrido,Lima,LEXUS,2026,SUVs,Automática - Secuencial,42500.0
+gasolina,Lima,BMW,2016,SUVs,Automática,37900.0
+gasolina,Lima,SUBARU,2022,SUVs,Automática,24900.0
+gasolina,Lima,BMW,2016,SUVs,Automática - Secuencial,14900.0
+gasolina,Lima,AUDI,2023,Station Wagon,Automática - Secuencial,230000.0
+hibrido,Lima,PORSCHE,2024,SUVs,Automática - Secuencial,105000.0
+hibrido,Lima,TOYOTA,2025,SUVs,Automática - Secuencial,40500.0
+gasolina,Lima,MERCEDES-BENZ,2020,Sedán,Automática,20900.0
+gasolina,Lima,MAZDA,2024,SUVs,Automática,53000.0
+gasolina,Lima,CHEVROLET,2023,Sedán,Mecánica,9490.0
+gasolina,Lima,JEEP,2016,SUVs,Automática - Secuencial,21500.0
+gasolina,Lima,CHERY,2026,SUVs,Automática,20490.0
+gasolina,Lima,HONDA,2017,SUVs,Automática,22000.0
+electrico,Lima,VOLVO,2025,SUVs,Automática,56990.0
+gasolina,Lima,BMW,2024,Sedán,Automática - Secuencial,33900.0
+gasolina,Lima,JEEP,2021,SUVs,Automática,30490.0
+diesel,Arequipa,TOYOTA,2023,Pick Up,Automática - Secuencial,41900.0
+gas,Lima,HYUNDAI,2025,SUVs,Automática,19990.0
+gasolina,Lima,VOLVO,2021,SUVs,Automática,24900.0
+gasolina,Lima,JEEP,2016,SUVs,Automática,13900.0
+gasolina,Lima,SUBARU,2015,Sedán,Automática,13900.0
+gasolina,Lima,BMW,2020,SUVs,Automática,32300.0
+gasolina,Lima,LAND ROVER,2016,SUVs,Automática,22500.0
+gasolina,Lima,NISSAN,2023,SUVs,Automática - Secuencial,32500.0
+gasolina,Lima,VOLKSWAGEN,2021,SUVs,Mecánica,16900.0
+gasolina,Lima,JEEP,2024,SUVs,Automática,73990.0
+gasolina,Lima,FORD,2023,Pick Up,Automática,22490.0
+hibrido,Lima,BMW,2026,SUVs,Automática,54990.0
+diesel,Lima,FORD,2024,Pick Up,Mecánica,27900.0
+hibrido,Lima,LEXUS,2027,SUVs,Automática - Secuencial,35900.0
+gasolina,Lima,MINI,2026,SUVs,Automática,39900.0
+gasolina,Lima,NISSAN,2017,Sedán,Automática,13800.0
+gasolina,Lima,BMW,2017,SUVs,Automática,20000.0
+gasolina,Lima,CUPRA,2025,SUVs,Automática,40990.0
+gasolina,Lima,MINI,2014,Hatchback,Automática,14800.0
+gasolina,Lima,JEEP,2026,SUVs,Automática,27900.0
+gasolina,Lima,VOLKSWAGEN,2022,SUVs,Automática,23900.0
+gasolina,Lima,VOLVO,2020,SUVs,Automática,36900.0
+hibrido,Lima,TOYOTA,2017,Hatchback,Automática,16000.0
+gasolina,Lima,VOLKSWAGEN,2015,Sedán,Automática,12500.0
+hibrido,Lima,VOLVO,2024,SUVs,Automática,37900.0
+electrico,Lima,BMW,2024,Sedán,Automática,78991.0
+gasolina,Lima,NISSAN,2015,SUVs,Automática - Secuencial,22500.0
+gasolina,Lima,MERCEDES-BENZ,2018,SUVs,Automática,27500.0
+gasolina,Lima,HONDA,2013,SUVs,Automática,16000.0
+gasolina,Lima,TOYOTA,2026,SUVs,Automática - Secuencial,17000.0
+gasolina,Lima,BMW,2018,SUVs,Automática,18900.0
+hibrido,Lima,CHEVROLET,2024,Vans,Mecánica,12300.0
+diesel,Lima,MAZDA,2023,Pick Up,Automática,32500.0
+gasolina,Lima,MITSUBISHI,2023,SUVs,Automática,35000.0
+gasolina,Lima,SUBARU,2023,SUVs,Automática - Secuencial,33500.0
+gasolina,Lima,JEEP,2026,SUVs,Automática,28990.0
+diesel,Arequipa,FORD,2024,Pick Up,Automática,44900.0
+gasolina,Lima,SUBARU,2017,SUVs,Automática,15900.0
+gasolina,Lima,LAND ROVER,2017,SUVs,Automática - Secuencial,65900.0
+gasolina,Lima,MAZDA,2021,Sedán,Automática,18490.0
+gasolina,Lima,SUBARU,2016,Sedán,Automática,10900.0
+gasolina,Lima,VOLKSWAGEN,2022,SUVs,Mecánica,12900.0
+gasolina,Lima,FORD,2025,SUVs,Automática,62900.0
+gasolina,Lima,GEELY,2024,SUVs,Automática,18900.0
+hibrido,Lima,AUDI,2025,SUVs,Automática,37900.0
+gasolina,Lima,JEEP,2019,SUVs,Automática,14990.0
+gasolina,Lima,AUDI,2016,Hatchback,Automática,16900.0
+gasolina,Lima,AUDI,2022,SUVs,Automática - Secuencial,89900.0
+gasolina,Lima,AUDI,2017,SUVs,Automática,18500.0
+gasolina,Lima,PEUGEOT,2024,SUVs,Automática,20990.0
+gasolina,Lima,LAND ROVER,2015,SUVs,Automática,19900.0
+hibrido,Lima,BMW,2024,SUVs,Automática - Secuencial,99900.0
+hibrido,Lima,MINI,2023,SUVs,Automática - Secuencial,44900.0
+hibrido,Lima,TOYOTA,2022,SUVs,Automática - Secuencial,33500.0
+gas,Lima,GREAT WALL,2025,Pick Up,Mecánica,16500.0
+hibrido,Lima,HYUNDAI,2026,SUVs,Automática,22490.0
+gasolina,Lima,SUZUKI,2022,SUVs,Mecánica,19900.0
+gasolina,Lima,AUDI,2018,Sedán,Automática - Secuencial,15900.0
+gasolina,Lima,CHANGAN,2026,SUVs,Automática,28900.0
+gasolina,Lima,SUBARU,2020,SUVs,Automática - Secuencial,25900.0
+gasolina,Lima,MERCEDES-BENZ,2020,SUVs,Automática - Secuencial,34900.0
+gasolina,Lima,HONDA,2020,SUVs,Automática,26500.0
+gasolina,Lima,NISSAN,2013,Pick Up,Mecánica,11900.0
+gasolina,Lima,HAVAL,2024,SUVs,Automática,28000.0
+hibrido,Lima,MERCEDES-BENZ,2027,Sedán,Automática,53990.0
+gasolina,Lima,AUDI,2019,SUVs,Automática - Secuencial,24900.0
+gasolina,Lima,BMW,2022,SUVs,Automática,42900.0
+gasolina,Lima,PEUGEOT,2024,SUVs,Automática,19490.0
+gasolina,Lima,HYUNDAI,2024,Sedán,Automática,15900.0
+gasolina,Lima,LAND ROVER,2024,SUVs,Automática,95900.0
+gas,Lima,MG,2023,SUVs,Automática,15900.0
+hibrido,Lima,VOLVO,2024,SUVs,Automática,44490.0
+gasolina,Lima,MITSUBISHI,2026,Deportivo,Automática,21790.0
+gasolina,Lima,TOYOTA,2021,Pick Up,Automática - Secuencial,74900.0
+gasolina,Lima,BMW,2019,SUVs,Automática,22900.0
+gasolina,Lima,SUBARU,2026,SUVs,Automática,27900.0
+gasolina,Lima,MERCEDES-BENZ,2022,Hatchback,Automática,67900.0
+gasolina,Lima,BMW,2013,SUVs,Automática - Secuencial,13500.0
+gasolina,Lima,JETOUR,2026,SUVs,Automática,26500.0
+gasolina,Lima,CHEVROLET,2023,SUVs,Automática,18900.0
+gasolina,Lima,VOLVO,2021,SUVs,Automática,33900.0
+gasolina,Lima,FORD,2026,SUVs,Automática,26900.0
+gasolina,Lima,HONDA,2024,SUVs,Automática,38900.0
+hibrido,Lima,SUZUKI,2022,SUVs,Automática,16990.0
+gasolina,Lima,AUDI,2023,Sedán,Automática - Secuencial,32900.0
+gasolina,Lima,SEAT,2026,SUVs,Automática,34900.0
+gasolina,Lima,BMW,2021,Sedán,Automática - Secuencial,25900.0
+hibrido,Lima,AUDI,2025,SUVs,Automática,89900.0
+hibrido,Lima,HYUNDAI,2024,SUVs,Mecánica,23900.0

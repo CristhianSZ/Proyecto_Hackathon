@@ -1,0 +1,51 @@
+"""Caso de demostración con referencia reproducible de autos."""
+
+import csv
+import uuid
+from pathlib import Path
+
+from silencio.engine import evaluate, inject, metrics
+from silencio.investigator import investigate
+from silencio.store import Store
+
+DATA = Path(__file__).resolve().parent.parent / "data" / "autos.csv"
+POLICY = {"id_field": "id", "value_field": "price", "group_field": "fuel",
+          "required_fields": ["id"], "min_coverage": 0.9,
+          "max_null_fraction": 0.05, "max_median_change": 0.3}
+
+
+class DemoService:
+    def __init__(self, database):
+        self.store = Store(database)
+        with DATA.open(encoding="utf-8-sig", newline="") as stream:
+            self.source = list(csv.DictReader(stream))
+        # El CSV histórico no incluye identificadores. Son estables dentro de esta muestra.
+        for index, row in enumerate(self.source, start=1):
+            row["id"] = str(index)
+
+    def run(self, scenario, percent):
+        candidate = inject(self.source, scenario, percent)
+        result = evaluate(self.source, candidate, POLICY)
+        run_id = str(uuid.uuid4())
+        result.update({"run_id": run_id, "dataset_id": "autos-demo", "scenario": scenario,
+                       "percent": percent, "source_count": len(self.source)})
+        return self.store.record(run_id, result)
+
+    def get(self, run_id):
+        return self.store.get(run_id)
+
+    def published(self):
+        return self.store.latest_published()
+
+    def overview(self):
+        return {"baseline": metrics(self.source, POLICY), "published": self.published(),
+                "runs": self.store.list_runs()}
+
+    def investigate(self, run_id):
+        run = self.get(run_id)
+        if not run:
+            raise ValueError("Ejecución no encontrada")
+        try:
+            return investigate(run)
+        except Exception:
+            return {"status": "unavailable", "text": "Investigación no disponible. La evidencia del incidente sigue accesible."}

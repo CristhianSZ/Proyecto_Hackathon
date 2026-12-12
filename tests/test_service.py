@@ -1,0 +1,28 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from silencio.service import DemoService
+
+
+class DemoServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.service = DemoService(Path(self.temp.name) / "runs.sqlite")
+
+    def test_demo_keeps_last_approved_result(self):
+        clean = self.service.run("clean", 0)
+        failed = self.service.run("price_scale", 50)
+        self.assertEqual(clean["status"], "approved")
+        self.assertEqual(failed["status"], "retained")
+        self.assertEqual(self.service.published()["run_id"], clean["run_id"])
+        self.assertGreater(len(failed["findings"]), 0)
+
+    def test_investigation_failure_preserves_incident(self):
+        run = self.service.run("missing", 50)
+        with patch("silencio.service.investigate", side_effect=RuntimeError("Bedrock no disponible")):
+            result = self.service.investigate(run["run_id"])
+        self.assertEqual(result["status"], "unavailable")
+        self.assertEqual(self.service.get(run["run_id"])["status"], "retained")
