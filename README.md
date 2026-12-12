@@ -50,6 +50,8 @@ Para controlar frescura, agregar `timestamp_field` y `max_age_hours` a la polít
 
 El panel usa Ollama por defecto y consulta el servidor local en `127.0.0.1:11434`. Iniciar Ollama y tener instalado `qwen3.5:9b`; para elegir otro modelo compatible con herramientas, configurar `$env:OLLAMA_MODEL = 'nombre-del-modelo'` antes de iniciar el servidor. La primera respuesta puede tardar mientras se carga el modelo. El agente recibe los controles y métricas de la ejecución, debe consultar la herramienta de evidencia y registra sus pasos; sus explicaciones son hipótesis que requieren revisión humana. Si Ollama no responde, la evidencia sigue disponible.
 
+Ollama y Bedrock reciben el mismo contrato de evidencia y las mismas instrucciones: las métricas por grupo son medianas y las posibles causas son hipótesis. El panel advierte si el proveedor indica que la respuesta quedó incompleta. El texto generado aún puede equivocarse, por lo que debe contrastarse con los controles; el resultado local no garantiza idéntico comportamiento con Bedrock.
+
 ## Investigador Bedrock
 
 El botón del panel mantiene Bedrock desactivado por defecto. Tras cerrar el presupuesto y configurar credenciales y permisos AWS, instalar `boto3` y activar explícitamente la integración en la sesión local:

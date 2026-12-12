@@ -43,7 +43,7 @@ function render(result) {
   $('status').className = `badge ${result?.status || 'neutral'}`;
   $('investigate').disabled = !result || !result.findings.length;
   $('investigation').hidden = !result?.investigations?.length;
-  if (result?.investigations?.length) $('investigation').textContent = result.investigations[result.investigations.length - 1].text;
+  if (result?.investigations?.length) { const report = result.investigations[result.investigations.length - 1]; $('investigation').textContent = (report.warning ? `${report.warning}\n\n` : '') + report.text; }
   $('resolution-area').hidden = result?.status !== 'retained';
   $('resolution').value = result?.resolution || '';
   $('resolution-message').textContent = '';
@@ -81,9 +81,10 @@ $('run').onclick = async () => {
   finally { $('run').disabled = false; }
 };
 $('investigate').onclick = async () => {
-  const box = $('investigation'); box.hidden = false; box.textContent = 'Consultando evidencia...';
-  try {const result = await request(`/api/investigate/${selected.run_id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); box.textContent = result.text + (result.steps ? `\n\nHerramientas consultadas: ${result.steps.map(step=>step.tool).join(', ')}` : '');}
+  const box = $('investigation'); const runId = selected.run_id; $('investigate').disabled = true; box.hidden = false; box.textContent = 'Consultando la evidencia y generando el análisis. Ollama puede tardar varios minutos...';
+  try {const result = await request(`/api/investigate/${runId}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); if (selected?.run_id === runId) box.textContent = (result.warning ? `${result.warning}\n\n` : '') + result.text + (result.steps ? `\n\nHerramientas consultadas: ${result.steps.map(step=>step.tool).join(', ')}` : '');}
   catch (error) {box.textContent = error.message;}
+  finally { if (selected?.run_id === runId) $('investigate').disabled = !selected.findings.length; }
 };
 $('save-resolution').onclick = async () => {
   try {

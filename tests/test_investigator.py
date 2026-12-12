@@ -37,6 +37,18 @@ class InvestigatorTests(unittest.TestCase):
         self.assertEqual(report["provider"], "ollama")
         self.assertEqual(report["steps"][0]["result"]["run_id"], "abc")
         self.assertEqual(json.loads(requests[1]["messages"][-1]["content"])["run_id"], "abc")
+        self.assertIn("Mediana", report["steps"][0]["result"]["definitions"]["metrics.groups"])
+
+    def test_truncated_ollama_answer_is_marked_partial(self):
+        replies = [
+            {"message": {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "obtener_evidencia", "arguments": {}}}]}},
+            {"done_reason": "length", "message": {"role": "assistant", "content": "Respuesta cortada"}},
+        ]
+        run = {"run_id": "abc", "findings": [], "metrics": {}, "baseline": {}, "status": "retained"}
+        with patch("silencio.investigator.urlopen", side_effect=lambda *a, **k: io.BytesIO(json.dumps(replies.pop(0)).encode())):
+            report = investigate_ollama(run)
+        self.assertEqual(report["status"], "partial")
+        self.assertIn("cortó", report["warning"])
 
     def test_ollama_cannot_answer_without_evidence(self):
         reply = io.BytesIO(b'{"message":{"role":"assistant","content":"Sin evidencia"}}')
@@ -52,3 +64,5 @@ class InvestigatorTests(unittest.TestCase):
         self.assertEqual(report["status"], "completed")
         self.assertEqual(report["steps"][0]["tool"], "obtener_evidencia")
         self.assertEqual(client.calls[1]["messages"][-1]["content"][0]["toolResult"]["content"][0]["json"]["run_id"], "abc")
+        self.assertIn("medianas", client.calls[0]["messages"][0]["content"][0]["text"])
+        self.assertIn("definitions", report["steps"][0]["result"])
