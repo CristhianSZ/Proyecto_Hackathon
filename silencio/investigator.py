@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 PROMPT = ("Consultá obtener_evidencia antes de responder. Escribí en español, texto plano sin markdown, "
           "con estas tres secciones y frases cortas: "
           "HECHOS: copiá las frases de 'lectura' (ya calculadas y verificadas) sin cambiar cifras ni contradecirlas. "
-          "HIPÓTESIS: causas posibles en el pipeline o en la fuente (por ejemplo extracción incompleta, filtro, cambio de formato), "
+          "HIPÓTESIS: coherentes con la línea 'Patrón' si existe; el título es solo HIPÓTESIS. Dos causas posibles tomadas solo de lo que dice 'Patrón' (si no hay Patrón, decí que la evidencia no alcanza para proponer causas), "
           "marcadas como no confirmadas; no repitas que el control falló, eso ya es un hecho. "
           "PRÓXIMO PASO: una o dos comprobaciones concretas y qué dato falta. "
           "'retained' significa que se bloqueó la publicación. Las medianas no son promedios. "
@@ -32,6 +32,14 @@ def _reading(summary, run):
         top = max(groups, key=lambda g: abs(groups[g]))
         out.append(f"Mayor variación por grupo: {top} ({groups[top]:+.1f} %); " +
                    ("las demás son menores." if len(groups) > 1 else ""))
+    mismatch = any(f.get("rule") == "source_mismatch" for f in run.get("findings", []))
+    if count is not None and med is not None:
+        if count <= -10 and abs(med) < 5 and not mismatch:
+            out.append("Patrón: faltan registros pero los valores de los que quedan no cambiaron; "
+                       "compatible con extracción o filtro incompleto, no con un cambio de escala.")
+        elif abs(count) < 5 and (abs(med) >= 5 or mismatch):
+            out.append("Patrón: la cantidad de registros se mantiene pero los valores cambiaron y contradicen la fuente; "
+                       "compatible con un error de transformación (escala, unidad o mapeo de campo), no con pérdida de registros.")
     for f in run.get("findings", []):
         out.append(f"Control {f['rule']}: observado {f['observed']}, referencia o umbral {f['expected']}.")
     return out
@@ -103,14 +111,28 @@ def investigate_ollama(run):
     raise RuntimeError("Se alcanzó el límite de pasos de investigación")
 
 
+FALLBACK_MODEL = "us.amazon.nova-lite-v1:0"
+
+
 def investigate(run):
+    """Usa el modelo configurado y, si falla, el de respaldo (p. ej. sin acceso a Anthropic)."""
+    primary = os.getenv("BEDROCK_MODEL_ID", "us.amazon.nova-micro-v1:0")
+    error = None
+    for model in dict.fromkeys([primary, FALLBACK_MODEL]):
+        try:
+            return _investigate(run, model)
+        except Exception as exc:
+            error = exc
+    raise error
+
+
+def _investigate(run, model):
     try:
         import boto3
     except ImportError as exc:
         raise RuntimeError("Instalá boto3 para investigar con Bedrock") from exc
 
     client = boto3.client("bedrock-runtime", region_name=os.getenv("AWS_REGION", "us-east-2"))
-    model = os.getenv("BEDROCK_MODEL_ID", "us.amazon.nova-micro-v1:0")
     tools = {"toolSpec": {"name": "obtener_evidencia", "description": "Consulta los controles y métricas de la ejecución actual.",
                            "inputSchema": {"json": {"type": "object", "properties": {}, "additionalProperties": False}}}}
     messages = [{"role": "user", "content": [{"text": PROMPT}]}]
