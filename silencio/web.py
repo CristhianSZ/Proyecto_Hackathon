@@ -43,10 +43,14 @@ def make_server(host="127.0.0.1", port=8000, database=ROOT / "data/runtime/runs.
 
         def do_POST(self):
             try:
+                if self.headers.get_content_type() != "application/json":
+                    return self.send_json({"error": "Se requiere application/json"}, 415)
                 length = int(self.headers.get("Content-Length", "0"))
-                if length > 10000:
+                if length < 0 or length > 10000:
                     raise ValueError("Solicitud demasiado grande")
                 data = json.loads(self.rfile.read(length) or b"{}")
+                if not isinstance(data, dict):
+                    raise ValueError("Se requiere un objeto JSON")
                 path = urlparse(self.path).path
                 if path == "/api/runs":
                     return self.send_json(service.run(data.get("scenario", "clean"), int(data.get("percent", 0)), data.get("run_id")), 201)

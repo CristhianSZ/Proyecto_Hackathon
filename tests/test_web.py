@@ -3,6 +3,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from silencio.web import make_server
@@ -25,6 +26,11 @@ class WebTests(unittest.TestCase):
                 self.assertEqual(result["status"], "retained")
                 with urlopen(base + "/api/runs/" + result["run_id"]) as response:
                     self.assertEqual(json.load(response)["run_id"], result["run_id"])
+                bad_request = Request(base + "/api/runs", data=b'{"scenario":"clean"}',
+                                      headers={"Content-Type": "text/plain"}, method="POST")
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(bad_request)
+                self.assertEqual(error.exception.code, 415)
             finally:
                 server.shutdown()
                 server.server_close()
