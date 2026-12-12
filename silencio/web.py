@@ -7,12 +7,14 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from silencio.service import DemoService
+from silencio.local_jobs import LocalJobs
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def make_server(host="127.0.0.1", port=8000, database=ROOT / "data/runtime/runs.sqlite"):
+def make_server(host="127.0.0.1", port=8000, database=ROOT / "data/runtime/runs.sqlite", investigator=None, lease_seconds=180, job_interval=0.5):
     service = DemoService(database)
+    jobs = LocalJobs(service.store, investigator or service.generate_investigation, lease_seconds, job_interval)
 
     class Handler(BaseHTTPRequestHandler):
         def send_json(self, value, status=200):
@@ -27,6 +29,11 @@ def make_server(host="127.0.0.1", port=8000, database=ROOT / "data/runtime/runs.
             path = urlparse(self.path).path
             if path == "/api/overview":
                 return self.send_json(service.overview())
+            if path.startswith("/api/jobs/"):
+                job = jobs.get(path.removeprefix("/api/jobs/"))
+                return self.send_json(job or {"error": "Investigación no encontrada"}, 200 if job else 404)
+            if path.startswith("/api/runs/") and path.endswith("/job"):
+                return self.send_json(jobs.latest(path.removeprefix("/api/runs/").removesuffix("/job")))
             if path.startswith("/api/runs/"):
                 run = service.get(path.removeprefix("/api/runs/"))
                 return self.send_json(run or {"error": "Ejecución no encontrada"}, 200 if run else 404)
@@ -52,6 +59,10 @@ def make_server(host="127.0.0.1", port=8000, database=ROOT / "data/runtime/runs.
                 if not isinstance(data, dict):
                     raise ValueError("Se requiere un objeto JSON")
                 path = urlparse(self.path).path
+                if path == "/api/jobs":
+                    return self.send_json(jobs.start(data.get("run_id")), 202)
+                if path.startswith("/api/jobs/") and path.endswith("/retry"):
+                    return self.send_json(jobs.retry(path.removeprefix("/api/jobs/").removesuffix("/retry")), 202)
                 if path == "/api/runs":
                     return self.send_json(service.run(data.get("scenario", "clean"), int(data.get("percent", 0)), data.get("run_id")), 201)
                 if path.startswith("/api/investigate/"):
@@ -62,7 +73,12 @@ def make_server(host="127.0.0.1", port=8000, database=ROOT / "data/runtime/runs.
             except (ValueError, TypeError, json.JSONDecodeError) as exc:
                 return self.send_json({"error": str(exc)}, 400)
 
-    return ThreadingHTTPServer((host, port), Handler)
+    class Server(ThreadingHTTPServer):
+        def server_close(self):
+            jobs.close()
+            super().server_close()
+
+    return Server((host, port), Handler)
 
 
 if __name__ == "__main__":

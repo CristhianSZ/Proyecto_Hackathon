@@ -4,7 +4,7 @@ La planificación de referencia con el desglose, dependencias y criterios de ace
 
 Estado al 12 de diciembre de 2026:
 
-1. Recuperación de trabajos: parcial; concesión vencida recuperable manualmente (`3ff29e5`), reenvío de trabajos pendientes sin concesión y cierre manual como fallido de un segundo intento vencido. El worker no toma directamente concesiones vencidas: deben recuperarse explícitamente. Faltan destino de fallos, panel y pruebas completas de concurrencia; el reenvío aún no tiene límite de frecuencia (etapa 2). El cierre de un trabajo vencido requiere que el usuario invoque la recuperación; no hay barrido automático.
+1. Recuperación de trabajos: flujo local implementado con supervisor, dos intentos, registro de fallos en SQLite, recuperación manual en el panel y protección frente a resultados tardíos. Pruebas locales de concurrencia, reinicio y HTTP; no se ha verificado el flujo AWS completo. La integración del destino de fallos de Lambda con S3, el supervisor cloud y las pruebas en AWS siguen pendientes en las etapas 4, 7 y 10. Los reintentos manuales todavía no tienen límite de frecuencia (etapa 2).
 2. Límites de consumo: pendientes.
 3. Panel asíncrono: pendiente.
 4. Adaptadores y flujo AWS: parciales (`6b82561`, `22e49bd`, `26f43db`, `52e6dd1`).

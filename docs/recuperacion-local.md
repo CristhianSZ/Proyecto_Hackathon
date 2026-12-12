@@ -1,0 +1,7 @@
+# Recuperación de investigaciones locales
+
+El servidor local conserva trabajos y fallos en SQLite. Al recibir una investigación, devuelve su identificador y el panel consulta el estado. El supervisor inicia el trabajo, reintenta una vez al fallar o vencer la concesión y marca como fallido el segundo intento. El panel permite iniciar otra recuperación manual. Al reiniciar el servidor, el supervisor retoma los trabajos pendientes o vencidos. Los fallos se conservan en `local_job_failures`; incluyen identificador, intento, motivo genérico y fecha. El servidor debe estar ejecutándose para que opere el supervisor.
+
+Cada intento tiene un token y una concesión de 180 segundos. Solo el intento vigente guarda el informe. Un hilo vencido puede seguir ejecutándose y consumir recursos aunque su informe sea descartado; Python no cancela su ejecución. El resultado del lote permanece independiente. El índice local impide dos trabajos activos para una misma ejecución, pero no sustituye autenticación ni límites de consumo en AWS. El servidor está destinado únicamente a localhost.
+
+La implementación local no conecta el destino de fallos AWS ni acredita recuperación cloud: faltan el despacho y la configuración de Lambda/S3, el supervisor de trabajos AWS y la validación con permisos reales. Deben completarse en las etapas de adaptadores, infraestructura e integración antes del despliegue. Los reintentos manuales aún no tienen un límite de frecuencia; incluirlos al implementar límites y recalcular el presupuesto.

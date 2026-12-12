@@ -53,6 +53,11 @@ class DemoService:
                 "runs": self.store.list_runs()}
 
     def investigate(self, run_id):
+        report = self.generate_investigation(run_id)
+        self.store.record_investigation(run_id, report)
+        return report
+
+    def generate_investigation(self, run_id):
         run = self.get(run_id)
         if not run:
             raise ValueError("Ejecución no encontrada")
@@ -68,5 +73,4 @@ class DemoService:
                 raise ValueError("Proveedor no reconocido")
         except Exception:
             report = {"status": "unavailable", "text": "Investigación no disponible. Revisá que Ollama esté iniciado y el modelo instalado, o la configuración del proveedor. La evidencia sigue accesible."}
-        self.store.record_investigation(run_id, report)
         return report
