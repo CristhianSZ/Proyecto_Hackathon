@@ -33,6 +33,9 @@ Resources:
                 Action: [s3:GetObject, s3:PutObject]
                 Resource: !Sub arn:aws:s3:::${DataBucket}/*
               - Effect: Allow
+                Action: [s3:ListBucket]
+                Resource: !Sub arn:aws:s3:::${DataBucket}
+              - Effect: Allow
                 Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
                 Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${StateTable}
               - Effect: Allow
@@ -58,7 +61,13 @@ Resources:
     Properties: {LogGroupName: /aws/lambda/silencio-cero-api, RetentionInDays: 7}
   Api:
     Type: AWS::ApiGatewayV2::Api
-    Properties: {Name: silencio-cero-skeleton, ProtocolType: HTTP}
+    Properties:
+      Name: silencio-cero-skeleton
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [GET, POST]
+        AllowHeaders: [authorization, content-type]
   Stage:
     Type: AWS::ApiGatewayV2::Stage
     Properties: {ApiId: !Ref Api, StageName: $default, AutoDeploy: true}
@@ -103,13 +112,29 @@ Resources:
       AuthorizationType: JWT
       AuthorizerId: !Ref Auth
       Target: !Sub integrations/${Integ}
+  ApiRouteGET:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: "GET /api/{proxy+}"
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Auth
+      Target: !Sub integrations/${Integ}
+  ApiRoutePOST:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: "POST /api/{proxy+}"
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Auth
+      Target: !Sub integrations/${Integ}
   Perm:
     Type: AWS::Lambda::Permission
     Properties:
       Action: lambda:InvokeFunction
       FunctionName: !Ref Fn
       Principal: apigateway.amazonaws.com
-      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/*/investigations*
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/*/*
 Outputs:
   ApiUrl: {Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/investigations"}
   UserPoolId: {Value: !Ref UserPool}

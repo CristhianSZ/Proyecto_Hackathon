@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 .env
 data/runtime/
+build_web/
+web.zip
+code.zip
+.amplify_app_id

@@ -1,0 +1,69 @@
+import json
+import unittest
+
+from silencio.aws.investigation_store import InvestigationStore
+from silencio.aws.investigation_worker import make_worker
+from silencio.aws.panel_api import make_panel
+from test_aws_investigation_store import FakeTable
+
+
+class FakeIo:
+    def __init__(self):
+        self.data = {}
+
+    def get(self, key):
+        return self.data.get(key)
+
+    def put(self, key, value):
+        self.data[key] = value
+
+    def recent(self, prefix, n):
+        return [k for k in reversed(list(self.data)) if k.startswith(prefix)][:n]
+
+
+def ev(method, path, owner="ana", body=None):
+    return {"rawPath": path, "body": json.dumps(body) if body is not None else None,
+            "requestContext": {"http": {"method": method}, "authorizer": {"jwt": {"claims": {"sub": owner}}}}}
+
+
+class PanelTests(unittest.TestCase):
+    def setUp(self):
+        self.io, self.store, self.queue, self.reports = FakeIo(), InvestigationStore(FakeTable()), [], {}
+        self.panel = make_panel(self.store, self.io, lambda o, i: self.queue.append({"owner": o, "investigation_id": i}),
+                                lambda o, i, k: self.reports[k], lambda: 100)
+
+    def call(self, *a, **kw):
+        r = self.panel(ev(*a, **kw))
+        return r["statusCode"], json.loads(r["body"])
+
+    def test_run_investigate_and_isolation(self):
+        code, run = self.call("POST", "/api/runs", body={"scenario": "missing", "percent": 60})
+        self.assertEqual((code, run["status"]), (201, "retained"))
+        self.assertEqual(self.call("GET", "/api/overview")[1]["runs"][0]["run_id"], run["run_id"])
+        self.assertEqual(self.call("GET", f"/api/runs/{run['run_id']}", "otra")[0], 404)
+        code, job = self.call("POST", "/api/jobs", body={"run_id": run["run_id"]})
+        self.assertEqual((code, job["status"]), (202, "pending"))
+        self.call("POST", "/api/jobs", body={"run_id": run["run_id"]})  # idempotente
+        self.assertEqual(len(self.queue), 2 - 1 + 1)  # reintento de despacho permitido mientras esté pendiente
+        worker = make_worker(self.store, lambda o, rid: self.io.get(f"runs/{o}/{rid}.json"),
+                             lambda r: {"status": "completed", "text": "ok"},
+                             lambda o, i, t, rep: self.reports.setdefault(t + ".json", rep) and t + ".json", lambda: 100)
+        worker(self.queue[0])
+        self.assertEqual(self.call("GET", f"/api/jobs/{job['id']}")[1]["report"]["text"], "ok")
+        self.assertEqual(self.call("GET", f"/api/runs/{run['run_id']}")[1]["investigations"][0]["text"], "ok")
+
+    def test_clean_run_has_no_job_and_bad_input(self):
+        _, run = self.call("POST", "/api/runs", body={"scenario": "clean", "percent": 0})
+        self.assertEqual(run["status"], "approved")
+        self.assertEqual(self.call("POST", "/api/jobs", body={"run_id": run["run_id"]})[0], 400)
+        self.assertEqual(self.call("POST", "/api/runs", body={"scenario": "x", "percent": 1})[0], 400)
+        self.assertEqual(self.call("GET", "/api/runs/zzz")[0], 400)
+
+    def test_resolution_requires_retained(self):
+        _, run = self.call("POST", "/api/runs", body={"scenario": "missing", "percent": 60})
+        code, out = self.call("POST", f"/api/resolve/{run['run_id']}", body={"note": " revisado "})
+        self.assertEqual((code, out["resolution"]), (200, "revisado"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from urllib.request import Request, urlopen
 
 PROMPT = ("Consultá obtener_evidencia antes de responder. En español, con brevedad: "
@@ -90,6 +91,7 @@ def investigate(run):
             raise RuntimeError("Se alcanzó el límite de consultas de evidencia")
         if not requests:
             text = "\n".join(block["text"] for block in message["content"] if "text" in block)
+            text = re.sub(r"<thinking>.*?</thinking>", "", text, flags=re.S).strip()
             if not steps or not text.strip():
                 raise RuntimeError("El modelo no consultó evidencia")
             truncated = response.get("stopReason") == "max_tokens"

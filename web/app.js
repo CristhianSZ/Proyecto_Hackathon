@@ -7,11 +7,37 @@ let pollingUntil = 0;
 const number = (value) => value == null ? '—' : new Intl.NumberFormat('es-AR', {maximumFractionDigits: 0}).format(value);
 const labels = {coverage:'Cobertura insuficiente', identifiers:'Identificadores incompletos o duplicados', source_identifiers:'Identificadores inválidos en la fuente', unknown_identifiers:'Registros ausentes de la fuente', freshness:'Datos desactualizados o sin fecha válida', required_field:'Campo obligatorio incompleto', invalid_number:'Valor numérico inválido', source_mismatch:'Contradicción con la fuente', median_change:'Cambio en la mediana', source_empty:'Fuente vacía'};
 
-async function request(path, options) {
-  const response = await fetch(path, options);
+const CFG = window.CONFIG || {};
+let token = null;
+try { token = sessionStorage.getItem('sc_token'); } catch (e) {}
+
+async function request(path, options = {}) {
+  const headers = {...(options.headers || {}), ...(token ? {Authorization: token} : {})};
+  const response = await fetch((CFG.apiBase || '') + path, {...options, headers});
+  if (response.status === 401 && CFG.apiBase) { showLogin(); throw new Error('Iniciá sesión para continuar'); }
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || 'No se pudo completar la solicitud');
   return body;
+}
+
+function showLogin() { token = null; $('login').hidden = false; }
+
+async function login() {
+  $('login-error').textContent = '';
+  try {
+    const response = await fetch(`https://cognito-idp.${CFG.region}.amazonaws.com/`, {method: 'POST',
+      headers: {'Content-Type': 'application/x-amz-json-1.1', 'X-Amz-Target': 'AWSCognitoIdentityProviderService.InitiateAuth'},
+      body: JSON.stringify({AuthFlow: 'USER_PASSWORD_AUTH', ClientId: CFG.clientId,
+        AuthParameters: {USERNAME: $('user').value, PASSWORD: $('pass').value}})});
+    const body = await response.json();
+    if (!response.ok || !body.AuthenticationResult) throw new Error(body.message || 'Credenciales inválidas');
+    token = body.AuthenticationResult.IdToken;
+    try { sessionStorage.setItem('sc_token', token); } catch (e) {}
+    $('pass').value = ''; $('login').hidden = true;
+    $('login-btn').onclick = login;
+if (CFG.apiBase && !token) showLogin();
+else refresh(null).catch(error => $('findings').textContent = error.message);
+  } catch (error) { $('login-error').textContent = error.message; }
 }
 
 function drawChart(baseline, candidate) {
@@ -124,4 +150,6 @@ $('save-resolution').onclick = async () => {
     $('resolution-message').textContent = 'Nota guardada. El lote permanece retenido.';
   } catch (error) { $('resolution-message').textContent = error.message; }
 };
-refresh(null).catch(error => $('findings').textContent = error.message);
+$('login-btn').onclick = login;
+if (CFG.apiBase && !token) showLogin();
+else refresh(null).catch(error => $('findings').textContent = error.message);
