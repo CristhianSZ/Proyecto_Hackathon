@@ -53,6 +53,9 @@ def make_handler(store, get_run, dispatch, clock):
                     return _reply(404, {"error": "Investigación no encontrada"})
                 if item["status"] == "processing" and item.get("lease_until", float("inf")) < int(clock()):
                     try:
+                        if item.get("recovery_count", 0) >= 1:
+                            store.fail_expired(owner, investigation_id, clock())
+                            return _reply(200, {"investigation_id": investigation_id, "status": "failed"})
                         store.recover_expired(owner, investigation_id, clock())
                     except Exception as exc:
                         if getattr(exc, "response", {}).get("Error", {}).get("Code") == "ConditionalCheckFailedException":
@@ -69,10 +72,12 @@ def make_handler(store, get_run, dispatch, clock):
                     return _reply(404, {"error": "Investigación no encontrada"})
                 # No exponer claves internas, tokens de concesión ni rutas de S3.
                 retry_available = (item["status"] == "pending" or
-                                   (item["status"] == "processing" and item.get("lease_until", float("inf")) < int(clock())
-                                    and item.get("recovery_count", 0) < 1))
+                                   (item["status"] == "processing" and item.get("lease_until", float("inf")) < int(clock())))
+                recovery_action = ("mark_failed" if retry_available and item["status"] == "processing"
+                                   and item.get("recovery_count", 0) >= 1 else "retry" if retry_available else None)
                 return _reply(200, {"investigation_id": investigation_id, "run_id": item["run_id"],
-                                    "status": item["status"], "retry_available": retry_available})
+                                    "status": item["status"], "retry_available": retry_available,
+                                    "recovery_action": recovery_action})
             return _reply(404, {"error": "Ruta no encontrada"})
         except (TypeError, ValueError, json.JSONDecodeError):
             return _reply(400, {"error": "Solicitud inválida o identificador en conflicto"})

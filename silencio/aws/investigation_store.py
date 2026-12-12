@@ -48,10 +48,10 @@ class InvestigationStore:
         result = self.table.update_item(
             Key=_key(owner, investigation_id),
             UpdateExpression="SET #status = :processing, lease_token = :token, lease_until = :until",
-            ConditionExpression="attribute_exists(pk) AND (#status = :pending OR (#status = :processing AND lease_until < :now))",
+            ConditionExpression="attribute_exists(pk) AND #status = :pending",
             ExpressionAttributeNames={"#status": "status"},
             ExpressionAttributeValues={":processing": "processing", ":pending": "pending", ":token": token,
-                                       ":until": now + int(lease_seconds), ":now": now},
+                                       ":until": now + int(lease_seconds)},
             ReturnValues="ALL_NEW")
         return result["Attributes"]
 
@@ -64,6 +64,17 @@ class InvestigationStore:
             ExpressionAttributeNames={"#status": "status"},
             ExpressionAttributeValues={":pending": "pending", ":processing": "processing", ":now": int(now),
                                        ":zero": 0, ":one": 1}, ReturnValues="ALL_NEW")
+        return result["Attributes"]
+
+    def fail_expired(self, owner, investigation_id, now):
+        """Cierra un intento recuperado que también venció, sin tocar lotes."""
+        result = self.table.update_item(
+            Key=_key(owner, investigation_id),
+            UpdateExpression="SET #status = :failed REMOVE lease_token, lease_until",
+            ConditionExpression="#status = :processing AND lease_until < :now AND recovery_count >= :one",
+            ExpressionAttributeNames={"#status": "status"},
+            ExpressionAttributeValues={":failed": "failed", ":processing": "processing", ":now": int(now), ":one": 1},
+            ReturnValues="ALL_NEW")
         return result["Attributes"]
 
     def finish(self, owner, investigation_id, token, now, status, result_key):

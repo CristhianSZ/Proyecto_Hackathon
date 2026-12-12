@@ -29,13 +29,18 @@ class FakeTable:
         item = self.items.get((Key["pk"], Key["sk"]))
         v = ExpressionAttributeValues
         if "lease_token = :token, lease_until" in UpdateExpression:
-            if not item or not (item["status"] == "pending" or (item["status"] == "processing" and item["lease_until"] < v[":now"])):
+            if not item or item["status"] != "pending":
                 raise ConditionalFailure()
             item.update(status="processing", lease_token=v[":token"], lease_until=v[":until"])
         elif "recovery_count" in UpdateExpression:
             if not item or item["status"] != "processing" or item["lease_until"] >= v[":now"] or item.get("recovery_count", 0) >= 1:
                 raise ConditionalFailure()
             item.update(status="pending", recovery_count=item.get("recovery_count", 0) + 1)
+            del item["lease_token"], item["lease_until"]
+        elif "SET #status = :failed REMOVE" in UpdateExpression:
+            if not item or item["status"] != "processing" or item["lease_until"] >= v[":now"] or item.get("recovery_count", 0) < 1:
+                raise ConditionalFailure()
+            item.update(status="failed")
             del item["lease_token"], item["lease_until"]
         else:
             if not item or item["status"] != "processing" or item["lease_token"] != v[":token"] or item["lease_until"] < v[":now"]:
@@ -61,6 +66,9 @@ class InvestigationStoreTests(unittest.TestCase):
         self.store.claim("ana", ID, "old", 1, 10)
         with self.assertRaises(ConditionalFailure):
             self.store.claim("ana", ID, "new", 5, 10)
+        with self.assertRaises(ConditionalFailure):
+            self.store.claim("ana", ID, "new", 12, 10)
+        self.store.recover_expired("ana", ID, 12)
         self.store.claim("ana", ID, "new", 12, 10)
         with self.assertRaises(ConditionalFailure):
             self.store.finish("ana", ID, "old", 13, "completed", "r.json")
@@ -77,3 +85,14 @@ class InvestigationStoreTests(unittest.TestCase):
             self.store.finish("ana", ID, "old", 13, "completed", "old.json")
         with self.assertRaises(ConditionalFailure):
             self.store.recover_expired("ana", ID, 23)
+
+    def test_exhausted_expired_attempt_can_be_closed_without_stale_write(self):
+        self.store.create("ana", ID, "run-1", 0)
+        self.store.claim("ana", ID, "old", 1, 10)
+        self.store.recover_expired("ana", ID, 12)
+        self.store.claim("ana", ID, "new", 12, 10)
+        with self.assertRaises(ConditionalFailure):
+            self.store.fail_expired("ana", ID, 22)
+        self.assertEqual(self.store.fail_expired("ana", ID, 23)["status"], "failed")
+        with self.assertRaises(ConditionalFailure):
+            self.store.finish("ana", ID, "new", 23, "completed", "late.json")

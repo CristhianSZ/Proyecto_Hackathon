@@ -75,6 +75,19 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertEqual(self.handler(retry)["statusCode"], 409)
         self.assertEqual(self.jobs, [])
 
+    def test_retry_closes_exhausted_expired_job_without_dispatch(self):
+        self.store.create("ana", ID, "r", 0)
+        self.store.claim("ana", ID, "old", 1, 10)
+        self.store.recover_expired("ana", ID, 12)
+        self.store.claim("ana", ID, "new", 12, 10)
+        status = self.handler(event("GET", "GET /investigations/{investigation_id}"))
+        self.assertTrue(json.loads(status["body"])["retry_available"])
+        self.assertEqual(json.loads(status["body"])["recovery_action"], "mark_failed")
+        result = self.handler(event("POST", "POST /investigations/{investigation_id}/retry"))
+        self.assertEqual(result["statusCode"], 200)
+        self.assertEqual(json.loads(result["body"])["status"], "failed")
+        self.assertEqual(self.jobs, [])
+
     def test_recovery_dispatch_failure_can_use_original_post(self):
         self.store.create("ana", ID, "r", 0)
         self.store.claim("ana", ID, "old", 1, 10)
