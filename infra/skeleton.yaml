@@ -1,5 +1,9 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: Esqueleto SILENCIO CERO - Cognito + API HTTP + Lambda + Bedrock (todo bajo demanda)
+Parameters:
+  DataBucket: {Type: String}
+  StateTable: {Type: String}
+  CodeKey: {Type: String}
 Resources:
   UserPool:
     Type: AWS::Cognito::UserPool
@@ -26,6 +30,15 @@ Resources:
             Version: "2012-10-17"
             Statement:
               - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject]
+                Resource: !Sub arn:aws:s3:::${DataBucket}/*
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
+                Resource: !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${StateTable}
+              - Effect: Allow
+                Action: [lambda:InvokeFunction]
+                Resource: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:silencio-cero-api
+              - Effect: Allow
                 Action: [bedrock:InvokeModel]
                 Resource:
                   - !Sub arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0
@@ -33,23 +46,16 @@ Resources:
   Fn:
     Type: AWS::Lambda::Function
     Properties:
+      FunctionName: silencio-cero-api
       Runtime: python3.12
-      Handler: index.handler
+      Handler: silencio.aws.lambda_entry.handler
       Role: !GetAtt FnRole.Arn
-      Timeout: 30
-      Code:
-        ZipFile: |
-          import json, boto3
-          br = boto3.client("bedrock-runtime")
-          def handler(event, context):
-              user = event["requestContext"]["authorizer"]["jwt"]["claims"]["sub"]
-              r = br.converse(modelId="us.amazon.nova-micro-v1:0",
-                  messages=[{"role": "user", "content": [{"text": "di ok"}]}],
-                  inferenceConfig={"maxTokens": 10})
-              return {"user": user, "bedrock": r["output"]["message"]["content"][0]["text"]}
+      Timeout: 60
+      Environment: {Variables: {DATA_BUCKET: !Ref DataBucket, STATE_TABLE: !Ref StateTable}}
+      Code: {S3Bucket: !Ref DataBucket, S3Key: !Ref CodeKey}
   FnLogs:
     Type: AWS::Logs::LogGroup
-    Properties: {LogGroupName: !Sub "/aws/lambda/${Fn}", RetentionInDays: 7}
+    Properties: {LogGroupName: /aws/lambda/silencio-cero-api, RetentionInDays: 7}
   Api:
     Type: AWS::ApiGatewayV2::Api
     Properties: {Name: silencio-cero-skeleton, ProtocolType: HTTP}
@@ -73,11 +79,27 @@ Resources:
       IntegrationType: AWS_PROXY
       IntegrationUri: !GetAtt Fn.Arn
       PayloadFormatVersion: "2.0"
-  Route:
+  Route0:
     Type: AWS::ApiGatewayV2::Route
     Properties:
       ApiId: !Ref Api
-      RouteKey: GET /check
+      RouteKey: "POST /investigations"
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Auth
+      Target: !Sub integrations/${Integ}
+  Route1:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: "POST /investigations/{investigation_id}/retry"
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Auth
+      Target: !Sub integrations/${Integ}
+  Route2:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: "GET /investigations/{investigation_id}"
       AuthorizationType: JWT
       AuthorizerId: !Ref Auth
       Target: !Sub integrations/${Integ}
@@ -87,8 +109,8 @@ Resources:
       Action: lambda:InvokeFunction
       FunctionName: !Ref Fn
       Principal: apigateway.amazonaws.com
-      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/GET/check
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/*/investigations*
 Outputs:
-  ApiUrl: {Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/check"}
+  ApiUrl: {Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/investigations"}
   UserPoolId: {Value: !Ref UserPool}
   ClientId: {Value: !Ref UserPoolClient}
