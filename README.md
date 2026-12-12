@@ -32,6 +32,8 @@ python -m silencio fuente.csv resultado.csv --policy data/policy.json
 
 El contrato de ejemplo configura `id`, `price` y `fuel`. Para otro conjunto, crear un JSON con los mismos parámetros y los nombres adecuados. El comando devuelve JSON en pantalla y código 0 si se aprueba, 1 si se retiene y 2 para un error de entrada. El adaptador puede usarse desde una tarea de Airflow que decida si continúa la publicación.
 
+Para controlar frescura, agregar `timestamp_field` y `max_age_hours` a la política. El motor usa la fecha válida más reciente del lote, en formato ISO 8601 con zona horaria, y retiene el lote si no hay fechas válidas, si la más reciente supera el límite o si está en el futuro. La muestra histórica no activa este control porque no conserva la fecha de extracción.
+
 ## Investigador Bedrock
 
 El botón del panel mantiene Bedrock desactivado por defecto. Tras cerrar el presupuesto y configurar credenciales y permisos AWS, instalar `boto3` y activar explícitamente la integración en la sesión local:

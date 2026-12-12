@@ -1,6 +1,7 @@
 """Controles reproducibles para lotes de registros tabulares."""
 
 from copy import deepcopy
+from datetime import datetime, timezone
 from math import isfinite
 from statistics import median
 
@@ -41,7 +42,7 @@ def inject(rows, scenario, percent):
     return result
 
 
-def evaluate(source, output, policy, reference=None):
+def evaluate(source, output, policy, reference=None, now=None):
     id_field = policy["id_field"]
     value_field = policy["value_field"]
     source_by_id = {str(row.get(id_field)): row for row in source if row.get(id_field) not in (None, "")}
@@ -67,6 +68,22 @@ def evaluate(source, output, policy, reference=None):
     unexpected = sorted(set(output_ids) - set(source_by_id))
     if unexpected:
         add("unknown_identifiers", len(unexpected), 0, True, unexpected[:10])
+    if "timestamp_field" in policy and "max_age_hours" in policy:
+        timestamps = []
+        for row in output:
+            try:
+                value = str(row.get(policy["timestamp_field"]) or "").replace("Z", "+00:00")
+                timestamp = datetime.fromisoformat(value)
+                if timestamp.tzinfo is not None:
+                    timestamps.append(timestamp)
+            except ValueError:
+                pass
+        if not timestamps:
+            add("freshness", "sin fecha válida con zona horaria", policy["max_age_hours"], True)
+        else:
+            age_hours = ((now or datetime.now(timezone.utc)) - max(timestamps)).total_seconds() / 3600
+            if age_hours < 0 or age_hours > policy["max_age_hours"]:
+                add("freshness", round(age_hours, 2), policy["max_age_hours"], True)
     for field in policy["required_fields"]:
         fraction = sum(row.get(field) in (None, "") for row in output) / len(output) if output else 1
         if fraction > policy["max_null_fraction"]:

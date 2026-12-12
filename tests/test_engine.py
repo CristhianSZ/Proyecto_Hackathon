@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timezone
 
 from silencio.engine import evaluate, inject, metrics
 
@@ -55,6 +56,14 @@ class EngineTests(unittest.TestCase):
         result = evaluate(self.source, output, self.policy)
         self.assertEqual(result["status"], "retained")
         self.assertIn("unknown_identifiers", [item["rule"] for item in result["findings"]])
+
+    def test_freshness_is_checked_only_when_configured(self):
+        policy = {**self.policy, "timestamp_field": "captured_at", "max_age_hours": 24}
+        source = [{**row, "captured_at": "2026-01-01T00:00:00Z"} for row in self.source]
+        now = datetime(2026, 1, 3, tzinfo=timezone.utc)
+        result = evaluate(source, source, policy, now=now)
+        self.assertEqual(result["status"], "retained")
+        self.assertIn("freshness", [item["rule"] for item in result["findings"]])
 
 
 if __name__ == "__main__":
