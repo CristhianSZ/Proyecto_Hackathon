@@ -8,4 +8,6 @@ Los dos recursos de datos se conservan al eliminar o sustituir el stack. Esto ev
 
 El adaptador `silencio.aws.objects.load_s3_records` recibe un cliente S3 y lee un objeto CSV/JSON con el mismo límite local. No decide qué bucket o clave puede consultar un usuario: ese permiso debe aplicarse antes de llamarlo y mediante IAM. Las pruebas usan clientes simulados y no prueban permisos, S3 real ni despliegue.
 
+`silencio.aws.investigation_store.InvestigationStore` prepara creación idempotente por usuario e investigación, lectura consistente y concesiones condicionales para que un intento vencido no sobreescriba otro. Requiere que el llamador obtenga la identidad del autorizador y compruebe el acceso al lote. Todavía no implementa despacho a Lambda, recuperación de trabajos atascados, autorización ni gestión de informes en S3. Las operaciones se verificaron con una tabla simulada; hay que probar las expresiones y errores con DynamoDB real o un emulador antes del despliegue.
+
 El JSON se puede analizar localmente sin credenciales. Validación de esquema CloudFormation con cfn-lint, revisión de seguridad con cfn-guard y validación específica de la cuenta siguen pendientes si esas herramientas no están disponibles. No se ha desplegado ninguna infraestructura.
