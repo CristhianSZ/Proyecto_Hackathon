@@ -32,6 +32,18 @@ python -m silencio fuente.csv resultado.csv --policy data/policy.json
 
 El contrato de ejemplo configura `id`, `price` y `fuel`. Para otro conjunto, crear un JSON con los mismos parámetros y los nombres adecuados. El comando devuelve JSON en pantalla y código 0 si se aprueba, 1 si se retiene y 2 para un error de entrada. El adaptador puede usarse desde una tarea de Airflow que decida si continúa la publicación.
 
+## Extraer una muestra actual
+
+El scraper opcional consulta NeoAuto y escribe una lista JSON compatible con el contrato. La ruta de salida debe tener una carpeta existente.
+
+```powershell
+New-Item -ItemType Directory -Force data/runtime
+python -m silencio.scraper --pages 1 --output data/runtime/neoauto.json
+python -m silencio data/runtime/neoauto.json data/runtime/neoauto.json --policy data/policy.json
+```
+
+La última orden comprueba que el archivo se puede validar. La fuente y la salida son idénticas en ese ejemplo. Para detectar alteraciones se necesitan dos archivos obtenidos en etapas distintas. El scraper pausa medio segundo entre páginas y por defecto limita la consulta a tres. Una consulta real de una página el 12 de diciembre de 2026 devolvió 22 avisos. Los datos y la estructura del sitio pueden cambiar.
+
 Para controlar frescura, agregar `timestamp_field` y `max_age_hours` a la política. El motor usa la fecha válida más reciente del lote, en formato ISO 8601 con zona horaria, y retiene el lote si no hay fechas válidas, si la más reciente supera el límite o si está en el futuro. La muestra histórica no activa este control porque no conserva la fecha de extracción.
 
 ## Investigador Bedrock
