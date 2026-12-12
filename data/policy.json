@@ -1,0 +1,9 @@
+{
+  "id_field": "id",
+  "value_field": "price",
+  "group_field": "fuel",
+  "required_fields": ["id"],
+  "min_coverage": 0.9,
+  "max_null_fraction": 0.05,
+  "max_median_change": 0.3
+}
