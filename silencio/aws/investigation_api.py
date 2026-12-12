@@ -46,14 +46,31 @@ def make_handler(store, get_run, dispatch, clock):
                     # adquiere una concesión condicional antes de llamar al modelo.
                     dispatch(owner, investigation_id)
                 return _reply(202, {"investigation_id": investigation_id, "status": item["status"]})
+            if route == "POST /investigations/{investigation_id}/retry" and method == "POST":
+                investigation_id = str(uuid.UUID((event.get("pathParameters") or {}).get("investigation_id")))
+                item = store.get(owner, investigation_id)
+                if not item or not get_run(owner, item["run_id"]):
+                    return _reply(404, {"error": "Investigación no encontrada"})
+                if item["status"] != "processing" or item.get("lease_until", float("inf")) >= int(clock()):
+                    return _reply(409, {"error": "La investigación no tiene una concesión vencida"})
+                try:
+                    store.recover_expired(owner, investigation_id, clock())
+                except Exception as exc:
+                    if getattr(exc, "response", {}).get("Error", {}).get("Code") == "ConditionalCheckFailedException":
+                        return _reply(409, {"error": "La investigación cambió o ya se recuperó"})
+                    raise
+                dispatch(owner, investigation_id)
+                return _reply(202, {"investigation_id": investigation_id, "status": "pending"})
             if route == "GET /investigations/{investigation_id}" and method == "GET":
                 investigation_id = str(uuid.UUID((event.get("pathParameters") or {}).get("investigation_id")))
                 item = store.get(owner, investigation_id)
                 if not item:
                     return _reply(404, {"error": "Investigación no encontrada"})
                 # No exponer claves internas, tokens de concesión ni rutas de S3.
+                retry_available = (item["status"] == "processing" and item.get("lease_until", float("inf")) < int(clock())
+                                   and item.get("recovery_count", 0) < 1)
                 return _reply(200, {"investigation_id": investigation_id, "run_id": item["run_id"],
-                                    "status": item["status"]})
+                                    "status": item["status"], "retry_available": retry_available})
             return _reply(404, {"error": "Ruta no encontrada"})
         except (TypeError, ValueError, json.JSONDecodeError):
             return _reply(400, {"error": "Solicitud inválida o identificador en conflicto"})

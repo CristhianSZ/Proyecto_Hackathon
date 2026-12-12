@@ -46,3 +46,36 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertEqual(self.handler(first)["statusCode"], 202)
         other = make_handler(self.store, lambda owner, rid: {"findings": [1]}, lambda *args: None, lambda: 101)
         self.assertEqual(other(event("POST", "POST /investigations", body={"run_id": "other", "investigation_id": ID}))["statusCode"], 400)
+
+    def test_retry_expired_job_requires_owner_and_recovers_once(self):
+        self.store.create("ana", ID, "r", 0)
+        self.store.claim("ana", ID, "old", 1, 10)
+        retry = "POST /investigations/{investigation_id}/retry"
+        status = self.handler(event("GET", "GET /investigations/{investigation_id}"))
+        self.assertTrue(json.loads(status["body"])["retry_available"])
+        self.assertEqual(self.handler(event("POST", retry, owner="otra"))["statusCode"], 404)
+        self.assertEqual(self.handler(event("POST", retry))["statusCode"], 202)
+        self.assertEqual(self.jobs, [("ana", ID)])
+        self.assertEqual(self.handler(event("POST", retry))["statusCode"], 409)
+
+    def test_retry_does_not_interrupt_active_worker(self):
+        self.store.create("ana", ID, "r", 0)
+        self.store.claim("ana", ID, "active", 99, 10)
+        retry = event("POST", "POST /investigations/{investigation_id}/retry")
+        self.assertEqual(self.handler(retry)["statusCode"], 409)
+        self.assertEqual(self.jobs, [])
+
+    def test_recovery_dispatch_failure_can_use_original_post(self):
+        self.store.create("ana", ID, "r", 0)
+        self.store.claim("ana", ID, "old", 1, 10)
+        calls = []
+        def dispatch(owner, iid):
+            calls.append(iid)
+            if len(calls) == 1:
+                raise RuntimeError("dispatch unavailable")
+        handler = make_handler(self.store, lambda owner, rid: {"findings": [1]}, dispatch, lambda: 100)
+        retry = event("POST", "POST /investigations/{investigation_id}/retry")
+        self.assertEqual(handler(retry)["statusCode"], 503)
+        original = event("POST", "POST /investigations", body={"run_id": "r", "investigation_id": ID})
+        self.assertEqual(handler(original)["statusCode"], 202)
+        self.assertEqual(len(calls), 2)

@@ -32,6 +32,11 @@ class FakeTable:
             if not item or not (item["status"] == "pending" or (item["status"] == "processing" and item["lease_until"] < v[":now"])):
                 raise ConditionalFailure()
             item.update(status="processing", lease_token=v[":token"], lease_until=v[":until"])
+        elif "recovery_count" in UpdateExpression:
+            if not item or item["status"] != "processing" or item["lease_until"] >= v[":now"] or item.get("recovery_count", 0) >= 1:
+                raise ConditionalFailure()
+            item.update(status="pending", recovery_count=item.get("recovery_count", 0) + 1)
+            del item["lease_token"], item["lease_until"]
         else:
             if not item or item["status"] != "processing" or item["lease_token"] != v[":token"] or item["lease_until"] < v[":now"]:
                 raise ConditionalFailure()
@@ -60,3 +65,15 @@ class InvestigationStoreTests(unittest.TestCase):
         with self.assertRaises(ConditionalFailure):
             self.store.finish("ana", ID, "old", 13, "completed", "r.json")
         self.assertEqual(self.store.finish("ana", ID, "new", 13, "completed", "r.json")["status"], "completed")
+
+    def test_expired_lease_can_be_recovered_once(self):
+        self.store.create("ana", ID, "run-1", 0)
+        self.store.claim("ana", ID, "old", 1, 10)
+        with self.assertRaises(ConditionalFailure):
+            self.store.recover_expired("ana", ID, 11)
+        self.assertEqual(self.store.recover_expired("ana", ID, 12)["status"], "pending")
+        self.store.claim("ana", ID, "new", 12, 10)
+        with self.assertRaises(ConditionalFailure):
+            self.store.finish("ana", ID, "old", 13, "completed", "old.json")
+        with self.assertRaises(ConditionalFailure):
+            self.store.recover_expired("ana", ID, 23)

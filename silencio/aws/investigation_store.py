@@ -55,6 +55,17 @@ class InvestigationStore:
             ReturnValues="ALL_NEW")
         return result["Attributes"]
 
+    def recover_expired(self, owner, investigation_id, now):
+        """Permite una recuperación explícita y atómica de una concesión vencida."""
+        result = self.table.update_item(
+            Key=_key(owner, investigation_id),
+            UpdateExpression="SET #status = :pending, recovery_count = if_not_exists(recovery_count, :zero) + :one REMOVE lease_token, lease_until",
+            ConditionExpression="#status = :processing AND lease_until < :now AND (attribute_not_exists(recovery_count) OR recovery_count < :one)",
+            ExpressionAttributeNames={"#status": "status"},
+            ExpressionAttributeValues={":pending": "pending", ":processing": "processing", ":now": int(now),
+                                       ":zero": 0, ":one": 1}, ReturnValues="ALL_NEW")
+        return result["Attributes"]
+
     def finish(self, owner, investigation_id, token, now, status, result_key):
         if status not in {"completed", "partial", "failed"} or not isinstance(result_key, str) or not result_key:
             raise ValueError("Resultado inválido")
