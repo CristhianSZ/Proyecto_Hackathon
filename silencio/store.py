@@ -14,6 +14,7 @@ class Store:
         with self.connect() as db:
             db.execute("CREATE TABLE IF NOT EXISTS runs (run_id TEXT PRIMARY KEY, payload TEXT NOT NULL, created TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS published (id INTEGER PRIMARY KEY CHECK(id=1), run_id TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS investigations (id INTEGER PRIMARY KEY, run_id TEXT NOT NULL, payload TEXT NOT NULL)")
 
     @contextmanager
     def connect(self):
@@ -44,7 +45,17 @@ class Store:
     def get(self, run_id):
         with self.connect() as db:
             row = db.execute("SELECT payload FROM runs WHERE run_id=?", (run_id,)).fetchone()
-        return json.loads(row[0]) if row else None
+            reports = db.execute("SELECT payload FROM investigations WHERE run_id=? ORDER BY id", (run_id,)).fetchall()
+        if not row:
+            return None
+        result = json.loads(row[0])
+        result["investigations"] = [json.loads(report[0]) for report in reports]
+        return result
+
+    def record_investigation(self, run_id, report):
+        with self.connect() as db:
+            db.execute("INSERT INTO investigations (run_id, payload) VALUES (?, ?)",
+                       (run_id, json.dumps(report, ensure_ascii=False)))
 
     def latest_published(self):
         with self.connect() as db:

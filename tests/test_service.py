@@ -26,3 +26,10 @@ class DemoServiceTests(unittest.TestCase):
             result = self.service.investigate(run["run_id"])
         self.assertEqual(result["status"], "unavailable")
         self.assertEqual(self.service.get(run["run_id"])["status"], "retained")
+
+    def test_investigation_is_saved_with_run(self):
+        run = self.service.run("missing", 50)
+        report = {"status": "completed", "text": "Evidencia disponible", "steps": [{"tool": "obtener_evidencia"}]}
+        with patch("silencio.service.investigate", return_value=report):
+            self.service.investigate(run["run_id"])
+        self.assertEqual(self.service.get(run["run_id"])["investigations"][0], report)

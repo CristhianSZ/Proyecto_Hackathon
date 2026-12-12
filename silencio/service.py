@@ -46,6 +46,8 @@ class DemoService:
         if not run:
             raise ValueError("Ejecución no encontrada")
         try:
-            return investigate(run)
+            report = investigate(run)
         except Exception:
-            return {"status": "unavailable", "text": "Investigación no disponible. La evidencia del incidente sigue accesible."}
+            report = {"status": "unavailable", "text": "Investigación no disponible. La evidencia del incidente sigue accesible."}
+        self.store.record_investigation(run_id, report)
+        return report
