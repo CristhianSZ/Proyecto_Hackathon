@@ -29,7 +29,8 @@ class DemoService:
         result = evaluate(self.source, candidate, POLICY)
         run_id = run_id or str(uuid.uuid4())
         result.update({"run_id": run_id, "dataset_id": "autos-demo", "scenario": scenario,
-                       "percent": percent, "source_count": len(self.source)})
+                       "percent": percent, "source_count": len(self.source), "contract_version": "1",
+                       "affected_products": ["dashboard de precios"]})
         return self.store.record(run_id, result)
 
     def get(self, run_id):

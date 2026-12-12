@@ -19,6 +19,9 @@ class DemoServiceTests(unittest.TestCase):
         self.assertEqual(failed["status"], "retained")
         self.assertEqual(self.service.published()["run_id"], clean["run_id"])
         self.assertGreater(len(failed["findings"]), 0)
+        self.assertEqual(failed["contract_version"], "1")
+        self.assertTrue(failed["created_at"])
+        self.assertIn("dashboard de precios", failed["affected_products"])
 
     def test_retry_keeps_same_run_and_rejects_changed_request(self):
         first = self.service.run("missing", 50, "test-retry")

@@ -32,25 +32,27 @@ class Store:
         payload = json.dumps(result, ensure_ascii=False, sort_keys=True)
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            existing = db.execute("SELECT payload FROM runs WHERE run_id=?", (run_id,)).fetchone()
+            existing = db.execute("SELECT payload, created FROM runs WHERE run_id=?", (run_id,)).fetchone()
             if existing:
                 if existing[0] != payload:
                     raise ValueError("El identificador ya corresponde a otro resultado")
-                return json.loads(existing[0])
+                return {**json.loads(existing[0]), "created_at": existing[1]}
+            created = datetime.now(timezone.utc).isoformat()
             db.execute("INSERT INTO runs VALUES (?, ?, ?)",
-                       (run_id, payload, datetime.now(timezone.utc).isoformat()))
+                       (run_id, payload, created))
             if result["status"] == "approved":
                 db.execute("INSERT INTO published VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET run_id=excluded.run_id", (run_id,))
-        return result
+        return {**result, "created_at": created}
 
     def get(self, run_id):
         with self.connect() as db:
-            row = db.execute("SELECT payload FROM runs WHERE run_id=?", (run_id,)).fetchone()
+            row = db.execute("SELECT payload, created FROM runs WHERE run_id=?", (run_id,)).fetchone()
             reports = db.execute("SELECT payload FROM investigations WHERE run_id=? ORDER BY id", (run_id,)).fetchall()
             resolution = db.execute("SELECT note FROM resolutions WHERE run_id=?", (run_id,)).fetchone()
         if not row:
             return None
         result = json.loads(row[0])
+        result["created_at"] = row[1]
         result["investigations"] = [json.loads(report[0]) for report in reports]
         result["resolution"] = resolution[0] if resolution else None
         return result
