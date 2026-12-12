@@ -4,7 +4,7 @@ La planificación de referencia con el desglose, dependencias y criterios de ace
 
 Estado al 12 de diciembre de 2026:
 
-1. Recuperación de trabajos: flujo local implementado con supervisor, dos intentos, registro de fallos en SQLite, recuperación manual en el panel y protección frente a resultados tardíos. Pruebas locales de concurrencia, reinicio y HTTP; no se ha verificado el flujo AWS completo. La integración del destino de fallos de Lambda con S3, el supervisor cloud y las pruebas en AWS siguen pendientes en las etapas 4, 7 y 10.
+1. Recuperación de trabajos: flujo local implementado con supervisor, dos intentos, registro de fallos en SQLite, recuperación manual en el panel y protección frente a resultados tardíos. Pruebas locales de concurrencia, reinicio y HTTP. Existe plantilla separada para conectar el destino de fallos Lambda a S3; falta integrarla con la función real, validarla con cfn-lint y probarla. El supervisor cloud, el panel AWS y las pruebas del flujo AWS completo siguen pendientes.
 2. Límites de consumo: parciales. Implementados límites locales de concurrencia, trabajos activos, reintento manual, consultas del panel y llamadas/herramientas del modelo; faltan límites atómicos y efectivos de AWS, contabilización de todos los intentos y actualización del presupuesto. Ver [recuperación local](recuperacion-local.md).
 3. Panel asíncrono: pendiente.
 4. Adaptadores y flujo AWS: parciales (`6b82561`, `22e49bd`, `26f43db`, `52e6dd1`).

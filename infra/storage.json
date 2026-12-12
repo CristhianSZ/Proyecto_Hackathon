@@ -15,7 +15,7 @@
         "PublicAccessBlockConfiguration": {"BlockPublicAcls": true, "BlockPublicPolicy": true, "IgnorePublicAcls": true, "RestrictPublicBuckets": true},
         "BucketEncryption": {"ServerSideEncryptionConfiguration": [{"ServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}]},
         "VersioningConfiguration": {"Status": "Enabled"},
-        "LifecycleConfiguration": {"Rules": [{"Id": "ExpiredAsyncFailures", "Status": "Enabled", "Prefix": "async-failures/", "ExpirationInDays": 30, "NoncurrentVersionExpiration": {"NoncurrentDays": 30}}]}
+        "LifecycleConfiguration": {"Rules": [{"Id": "ExpiredAsyncFailures", "Status": "Enabled", "Prefix": "aws/lambda/async/", "ExpirationInDays": 30, "NoncurrentVersionExpiration": {"NoncurrentDays": 30}}]}
       }
     },
     "DataBucketPolicy": {

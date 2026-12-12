@@ -1,0 +1,33 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Destino privado para fallos asincronos de la Lambda investigadora; plantilla local sin desplegar.",
+  "Parameters": {
+    "WorkerFunctionName": {"Type": "String", "AllowedPattern": "[a-zA-Z0-9_-]{1,64}", "Description": "Nombre de la funcion investigadora existente"},
+    "WorkerRoleName": {"Type": "String", "Description": "Nombre del rol de ejecucion de la funcion"},
+    "FailureBucketName": {"Type": "String", "Description": "Bucket privado de la misma cuenta"}
+  },
+  "Resources": {
+    "FailureDestinationPolicy": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyName": "silencio-investigation-failure-destination",
+        "Roles": [{"Ref": "WorkerRoleName"}],
+        "PolicyDocument": {"Version": "2012-10-17", "Statement": [
+          {"Effect": "Allow", "Action": "s3:ListBucket", "Resource": {"Fn::Sub": "arn:${AWS::Partition}:s3:::${FailureBucketName}"}, "Condition": {"StringEquals": {"s3:ResourceAccount": {"Ref": "AWS::AccountId"}}}},
+          {"Effect": "Allow", "Action": "s3:PutObject", "Resource": {"Fn::Sub": "arn:${AWS::Partition}:s3:::${FailureBucketName}/aws/lambda/async/${WorkerFunctionName}/*"}, "Condition": {"StringEquals": {"s3:ResourceAccount": {"Ref": "AWS::AccountId"}}}}
+        ]}
+      }
+    },
+    "InvestigationAsyncConfig": {
+      "Type": "AWS::Lambda::EventInvokeConfig",
+      "DependsOn": "FailureDestinationPolicy",
+      "Properties": {
+        "FunctionName": {"Ref": "WorkerFunctionName"},
+        "Qualifier": "$LATEST",
+        "MaximumEventAgeInSeconds": 3600,
+        "MaximumRetryAttempts": 1,
+        "DestinationConfig": {"OnFailure": {"Destination": {"Fn::Sub": "arn:${AWS::Partition}:s3:::${FailureBucketName}"}}}
+      }
+    }
+  }
+}
