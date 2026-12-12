@@ -46,6 +46,10 @@ La última orden comprueba que el archivo se puede validar. La fuente y la salid
 
 Para controlar frescura, agregar `timestamp_field` y `max_age_hours` a la política. El motor usa la fecha válida más reciente del lote, en formato ISO 8601 con zona horaria, y retiene el lote si no hay fechas válidas, si la más reciente supera el límite o si está en el futuro. La muestra histórica no activa este control porque no conserva la fecha de extracción.
 
+## Investigador local con Ollama
+
+El panel usa Ollama por defecto y consulta el servidor local en `127.0.0.1:11434`. Iniciar Ollama y tener instalado `qwen3.5:9b`; para elegir otro modelo compatible con herramientas, configurar `$env:OLLAMA_MODEL = 'nombre-del-modelo'` antes de iniciar el servidor. La primera respuesta puede tardar mientras se carga el modelo. El agente recibe los controles y métricas de la ejecución, debe consultar la herramienta de evidencia y registra sus pasos; sus explicaciones son hipótesis que requieren revisión humana. Si Ollama no responde, la evidencia sigue disponible.
+
 ## Investigador Bedrock
 
 El botón del panel mantiene Bedrock desactivado por defecto. Tras cerrar el presupuesto y configurar credenciales y permisos AWS, instalar `boto3` y activar explícitamente la integración en la sesión local:
@@ -53,6 +57,7 @@ El botón del panel mantiene Bedrock desactivado por defecto. Tras cerrar el pre
 ```powershell
 pip install boto3
 $env:AWS_REGION = 'us-east-2'
+$env:SILENCIO_LLM = 'bedrock'
 $env:SILENCIO_ENABLE_BEDROCK = '1'
 python -m silencio.web
 ```

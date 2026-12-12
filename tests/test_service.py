@@ -31,7 +31,7 @@ class DemoServiceTests(unittest.TestCase):
 
     def test_investigation_failure_preserves_incident(self):
         run = self.service.run("missing", 50)
-        with patch.dict("os.environ", {"SILENCIO_ENABLE_BEDROCK": "1"}), patch("silencio.service.investigate", side_effect=RuntimeError("Bedrock no disponible")):
+        with patch.dict("os.environ", {"SILENCIO_ENABLE_BEDROCK": "1", "SILENCIO_LLM": "bedrock"}), patch("silencio.service.investigate", side_effect=RuntimeError("Bedrock no disponible")):
             result = self.service.investigate(run["run_id"])
         self.assertEqual(result["status"], "unavailable")
         self.assertEqual(self.service.get(run["run_id"])["status"], "retained")
@@ -39,7 +39,7 @@ class DemoServiceTests(unittest.TestCase):
     def test_investigation_is_saved_with_run(self):
         run = self.service.run("missing", 50)
         report = {"status": "completed", "text": "Evidencia disponible", "steps": [{"tool": "obtener_evidencia"}]}
-        with patch.dict("os.environ", {"SILENCIO_ENABLE_BEDROCK": "1"}), patch("silencio.service.investigate", return_value=report):
+        with patch.dict("os.environ", {"SILENCIO_ENABLE_BEDROCK": "1", "SILENCIO_LLM": "bedrock"}), patch("silencio.service.investigate", return_value=report):
             self.service.investigate(run["run_id"])
         self.assertEqual(self.service.get(run["run_id"])["investigations"][0], report)
 

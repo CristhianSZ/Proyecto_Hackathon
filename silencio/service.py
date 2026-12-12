@@ -6,7 +6,7 @@ import uuid
 from pathlib import Path
 
 from silencio.engine import evaluate, inject, metrics
-from silencio.investigator import investigate
+from silencio.investigator import investigate, investigate_ollama
 from silencio.store import Store
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "autos.csv"
@@ -56,11 +56,17 @@ class DemoService:
         run = self.get(run_id)
         if not run:
             raise ValueError("Ejecución no encontrada")
-        if os.getenv("SILENCIO_ENABLE_BEDROCK") != "1":
+        provider = os.getenv("SILENCIO_LLM", "ollama").lower()
+        if provider == "bedrock" and os.getenv("SILENCIO_ENABLE_BEDROCK") != "1":
             return {"status": "unavailable", "text": "Bedrock está desactivado en el entorno local. La evidencia sigue accesible."}
         try:
-            report = investigate(run)
+            if provider == "ollama":
+                report = investigate_ollama(run)
+            elif provider == "bedrock":
+                report = investigate(run)
+            else:
+                raise ValueError("Proveedor no reconocido")
         except Exception:
-            report = {"status": "unavailable", "text": "Investigación no disponible. La evidencia del incidente sigue accesible."}
+            report = {"status": "unavailable", "text": "Investigación no disponible. Revisá que Ollama esté iniciado y el modelo instalado, o la configuración del proveedor. La evidencia sigue accesible."}
         self.store.record_investigation(run_id, report)
         return report

@@ -1,10 +1,12 @@
 import sys
 import unittest
+import io
+import json
 from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from silencio.investigator import investigate
+from silencio.investigator import investigate, investigate_ollama
 
 
 class FakeBedrock:
@@ -20,6 +22,28 @@ class FakeBedrock:
 
 
 class InvestigatorTests(unittest.TestCase):
+    def test_ollama_reads_evidence_before_answering(self):
+        replies = [
+            {"message": {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "obtener_evidencia", "arguments": {}}}]}},
+            {"message": {"role": "assistant", "content": "La cobertura es baja."}},
+        ]
+        requests = []
+        def respond(request, timeout):
+            requests.append(json.loads(request.data))
+            return io.BytesIO(json.dumps(replies.pop(0)).encode())
+        run = {"run_id": "abc", "findings": [{"rule": "coverage"}], "metrics": {}, "baseline": {}, "status": "retained"}
+        with patch("silencio.investigator.urlopen", side_effect=respond):
+            report = investigate_ollama(run)
+        self.assertEqual(report["provider"], "ollama")
+        self.assertEqual(report["steps"][0]["result"]["run_id"], "abc")
+        self.assertEqual(json.loads(requests[1]["messages"][-1]["content"])["run_id"], "abc")
+
+    def test_ollama_cannot_answer_without_evidence(self):
+        reply = io.BytesIO(b'{"message":{"role":"assistant","content":"Sin evidencia"}}')
+        with patch("silencio.investigator.urlopen", return_value=reply):
+            with self.assertRaises(RuntimeError):
+                investigate_ollama({})
+
     def test_agent_queries_evidence_before_answer(self):
         client = FakeBedrock()
         run = {"run_id": "abc", "findings": [{"rule": "coverage"}], "metrics": {}, "baseline": {}, "status": "retained"}
