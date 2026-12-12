@@ -52,6 +52,8 @@ def make_server(host="127.0.0.1", port=8000, database=ROOT / "data/runtime/runs.
                     return self.send_json(service.run(data.get("scenario", "clean"), int(data.get("percent", 0)), data.get("run_id")), 201)
                 if path.startswith("/api/investigate/"):
                     return self.send_json(service.investigate(path.removeprefix("/api/investigate/")))
+                if path.startswith("/api/resolve/"):
+                    return self.send_json(service.resolve(path.removeprefix("/api/resolve/"), data.get("note")))
                 return self.send_json({"error": "No encontrado"}, 404)
             except (ValueError, TypeError, json.JSONDecodeError) as exc:
                 return self.send_json({"error": str(exc)}, 400)

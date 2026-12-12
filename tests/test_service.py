@@ -39,3 +39,10 @@ class DemoServiceTests(unittest.TestCase):
         with patch.dict("os.environ", {"SILENCIO_ENABLE_BEDROCK": "1"}), patch("silencio.service.investigate", return_value=report):
             self.service.investigate(run["run_id"])
         self.assertEqual(self.service.get(run["run_id"])["investigations"][0], report)
+
+    def test_resolution_records_a_note_without_publishing_bad_data(self):
+        clean = self.service.run("clean", 0)
+        incident = self.service.run("missing", 50)
+        self.service.resolve(incident["run_id"], "Se revisó la paginación")
+        self.assertEqual(self.service.get(incident["run_id"])["resolution"], "Se revisó la paginación")
+        self.assertEqual(self.service.published()["run_id"], clean["run_id"])

@@ -15,6 +15,7 @@ class Store:
             db.execute("CREATE TABLE IF NOT EXISTS runs (run_id TEXT PRIMARY KEY, payload TEXT NOT NULL, created TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS published (id INTEGER PRIMARY KEY CHECK(id=1), run_id TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS investigations (id INTEGER PRIMARY KEY, run_id TEXT NOT NULL, payload TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS resolutions (run_id TEXT PRIMARY KEY, note TEXT NOT NULL, created TEXT NOT NULL)")
 
     @contextmanager
     def connect(self):
@@ -46,11 +47,18 @@ class Store:
         with self.connect() as db:
             row = db.execute("SELECT payload FROM runs WHERE run_id=?", (run_id,)).fetchone()
             reports = db.execute("SELECT payload FROM investigations WHERE run_id=? ORDER BY id", (run_id,)).fetchall()
+            resolution = db.execute("SELECT note FROM resolutions WHERE run_id=?", (run_id,)).fetchone()
         if not row:
             return None
         result = json.loads(row[0])
         result["investigations"] = [json.loads(report[0]) for report in reports]
+        result["resolution"] = resolution[0] if resolution else None
         return result
+
+    def resolve(self, run_id, note):
+        with self.connect() as db:
+            db.execute("INSERT INTO resolutions VALUES (?, ?, ?) ON CONFLICT(run_id) DO UPDATE SET note=excluded.note, created=excluded.created",
+                       (run_id, note, datetime.now(timezone.utc).isoformat()))
 
     def record_investigation(self, run_id, report):
         with self.connect() as db:

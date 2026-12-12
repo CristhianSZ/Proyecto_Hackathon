@@ -38,6 +38,15 @@ class DemoService:
     def published(self):
         return self.store.latest_published()
 
+    def resolve(self, run_id, note):
+        run = self.get(run_id)
+        if not run or run["status"] != "retained":
+            raise ValueError("No se encontró un incidente retenido")
+        if not isinstance(note, str) or not note.strip() or len(note) > 2000:
+            raise ValueError("La resolución debe tener entre 1 y 2000 caracteres")
+        self.store.resolve(run_id, note.strip())
+        return self.get(run_id)
+
     def overview(self):
         return {"baseline": metrics(self.source, POLICY), "published": self.published(),
                 "runs": self.store.list_runs()}

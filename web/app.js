@@ -44,6 +44,9 @@ function render(result) {
   $('investigate').disabled = !result || !result.findings.length;
   $('investigation').hidden = !result?.investigations?.length;
   if (result?.investigations?.length) $('investigation').textContent = result.investigations[result.investigations.length - 1].text;
+  $('resolution-area').hidden = result?.status !== 'retained';
+  $('resolution').value = result?.resolution || '';
+  $('resolution-message').textContent = '';
   const box = $('findings'); box.replaceChildren();
   if (!result) box.textContent = 'Ejecutá un experimento para ver los controles y su evidencia.';
   else if (!result.findings.length) box.textContent = 'No se encontraron señales en los controles configurados.';
@@ -81,5 +84,11 @@ $('investigate').onclick = async () => {
   const box = $('investigation'); box.hidden = false; box.textContent = 'Consultando evidencia...';
   try {const result = await request(`/api/investigate/${selected.run_id}`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}); box.textContent = result.text + (result.steps ? `\n\nHerramientas consultadas: ${result.steps.map(step=>step.tool).join(', ')}` : '');}
   catch (error) {box.textContent = error.message;}
+};
+$('save-resolution').onclick = async () => {
+  try {
+    selected = await request(`/api/resolve/${selected.run_id}`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note:$('resolution').value})});
+    $('resolution-message').textContent = 'Nota guardada. El lote permanece retenido.';
+  } catch (error) { $('resolution-message').textContent = error.message; }
 };
 refresh(null).catch(error => $('findings').textContent = error.message);
