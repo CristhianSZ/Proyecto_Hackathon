@@ -4,7 +4,7 @@ La planificación de referencia con el desglose, dependencias y criterios de ace
 
 Estado al 12 de diciembre de 2026:
 
-1. Recuperación de trabajos: parcial; concesión vencida recuperable manualmente (`3ff29e5`).
+1. Recuperación de trabajos: parcial; concesión vencida recuperable manualmente (`3ff29e5`) y reenvío manual de trabajos pendientes sin concesión. Faltan destino de fallos, panel y pruebas completas de concurrencia; el reenvío aún no tiene límite de frecuencia (etapa 2).
 2. Límites de consumo: pendientes.
 3. Panel asíncrono: pendiente.
 4. Adaptadores y flujo AWS: parciales (`6b82561`, `22e49bd`, `26f43db`, `52e6dd1`).

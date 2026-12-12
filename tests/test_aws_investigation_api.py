@@ -56,7 +56,17 @@ class InvestigationApiTests(unittest.TestCase):
         self.assertEqual(self.handler(event("POST", retry, owner="otra"))["statusCode"], 404)
         self.assertEqual(self.handler(event("POST", retry))["statusCode"], 202)
         self.assertEqual(self.jobs, [("ana", ID)])
+        self.store.claim("ana", ID, "new", 100, 10)
         self.assertEqual(self.handler(event("POST", retry))["statusCode"], 409)
+
+    def test_lost_pending_event_can_be_redispatched_by_owner(self):
+        self.store.create("ana", ID, "r", 0)
+        retry = "POST /investigations/{investigation_id}/retry"
+        status = self.handler(event("GET", "GET /investigations/{investigation_id}"))
+        self.assertTrue(json.loads(status["body"])["retry_available"])
+        self.assertEqual(self.handler(event("POST", retry, owner="otra"))["statusCode"], 404)
+        self.assertEqual(self.handler(event("POST", retry))["statusCode"], 202)
+        self.assertEqual(self.jobs, [("ana", ID)])
 
     def test_retry_does_not_interrupt_active_worker(self):
         self.store.create("ana", ID, "r", 0)
