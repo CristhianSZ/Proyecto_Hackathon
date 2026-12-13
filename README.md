@@ -1,10 +1,45 @@
 # SILENCIO CERO
 
-Herramienta para investigar errores silenciosos en conjuntos de datos y evitar la publicación de lotes sospechosos. El primer caso de demostración utiliza avisos de autos usados.
+**Detecta errores silenciosos en tus datos antes de que lleguen a tus decisiones.** Un pipeline puede terminar sin fallar y aun así publicar números equivocados: faltan registros, cambia una escala, se corrompe una columna. SILENCIO CERO compara cada lote con una referencia, retiene la publicación cuando un control lo exige, conserva la evidencia y usa un agente de IA para proponer hipótesis y próximos pasos. El primer caso de demostración son avisos de autos usados.
 
-La ampliación planificada para probar los controles con errores y cambios legítimos se describe en [docs/plan-banco-pruebas-calidad.md](docs/plan-banco-pruebas-calidad.md). Sus funcionalidades nuevas todavía no están implementadas.
+Proyecto del hackathon de Código Facilito, reto «Productividad laboral».
 
-Los datos de ejemplo proceden del proyecto de estudio de autos (ver más abajo). Se puede ejecutar en local o en AWS.
+## Cómo evaluarlo en unos minutos
+
+1. Abre el panel desplegado en AWS: <https://main.d2czy28tdv2sn5.amplifyapp.com> y pulsa «Entrar con Cognito». Las credenciales de juez se entregan por el canal de la organización; no están en este repositorio.
+2. Elige «Pérdida de registros» al 60 % y pulsa «Ejecutar experimento»: el lote queda retenido y el panel muestra qué control lo detuvo y con qué valores.
+3. Pulsa «Investigar con IA»: un agente de Amazon Bedrock consulta la evidencia con una herramienta y propone hipótesis (no confirmadas) y próximos pasos. Las cifras vienen del motor, no del modelo.
+4. En «Banco de pruebas» pulsa «Ejecutar banco»: 45 casos reproducibles. Hoy detecta 25 de 25 errores etiquetados, no bloquea ninguno de los 12 cambios válidos y muestra 8 puntos ciegos conocidos con la razón de cada uno.
+
+## Qué incluye
+
+- **Motor de controles** (`silencio/engine.py`): cobertura, identificadores, campos obligatorios, números inválidos, contradicción con la fuente, frescura y cambio de mediana, con evidencia por regla y retención del lote.
+- **Laboratorio** (panel web): simula errores sobre copias de la muestra y compara referencia, lote evaluado y último publicado.
+- **Agente de investigación** (Amazon Bedrock): consulta la evidencia con una herramienta de solo lectura, con límites de pasos y de uso.
+- **Banco de pruebas** (`silencio/bench.py`, `data/bench_cases.json`): mide qué detectan los controles y dónde están sus límites.
+- **Infraestructura como código** (`infra/`) y **operación** (`scripts/`): Cognito con PKCE, API HTTP con JWT, Lambda, S3, DynamoDB, alarmas, diagnóstico y comprobación de la preview.
+
+## Límites que conviene conocer
+
+- Los controles detectan señales conocidas; que no haya alertas no prueba que los datos estén bien. El banco muestra 8 errores comunes que hoy pasan sin señal.
+- La IA explica y propone; no decide. La retención del lote la deciden reglas deterministas.
+- Los resultados del banco son de simulaciones sobre una muestra de 961 avisos de un proyecto de estudio, sin fecha de extracción verificada, no de producción.
+- Pendientes declarados: MFA, recuperación automática de investigaciones, roles juez/admin, prueba de carga. Ver [docs/estado-del-proyecto.md](docs/estado-del-proyecto.md).
+
+## Estructura del repositorio
+
+| Carpeta | Contenido |
+| --- | --- |
+| `silencio/` | Motor, laboratorio local, banco de pruebas y adaptadores de AWS (`silencio/aws/`) |
+| `web/` | Panel (HTML, JavaScript y PKCE) |
+| `infra/` | Plantillas de CloudFormation: almacenamiento, API y Lambda, alarmas |
+| `scripts/` | Diagnóstico de AWS, comprobación de la preview y prueba de dos jueces (PowerShell y Python) |
+| `data/` | Muestra de autos, política de controles y catálogo del banco de pruebas |
+| `tests/` | Pruebas automáticas |
+| `docs/` | Diseño, operación, seguridad, costos, planes y guion del video |
+| `demo-video/` | Herramientas para regenerar el video de la demostración |
+
+**Pruebas:** `python -m unittest discover -s tests` (algunas requieren Windows y Node.js y se omiten si no están).
 
 ## Versión en AWS (región us-east-2)
 
