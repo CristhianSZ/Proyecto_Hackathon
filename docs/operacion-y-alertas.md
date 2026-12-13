@@ -27,5 +27,5 @@ Plantilla `infra/alarms.yaml`, stack `silencio-alarms` en `us-east-2`. Parámetr
 - **Costo:** tres alarmas estándar, unos 0,30 USD al mes a la tarifa de referencia (0,10 USD por alarma), o 0 si entran en las 10 alarmas del nivel gratuito de la cuenta; SNS por correo es marginal. Verificar tarifas.
 - **Atención:** al recibir un aviso, abrir los logs de `/aws/lambda/silencio-cero-api` (`aws logs tail`), identificar el `RequestId` del error, comprobar con `doctor.ps1 -Resources` y, si es un fallo de investigación, usar el reintento manual del panel (una vez).
 - **Limitación:** una investigación que termina como `failed` por concesión vencida sin que la Lambda falle no genera alarma; se ve en el panel.
-- **Prueba de la señal:** se invocó el worker con un identificador inválido; produjo un error real de Lambda (ver el estado de la alarma en el registro de la planificación).
+- **Prueba de la señal (13 de diciembre de 2026):** se invocó el worker con un identificador inválido. La métrica `Errors` registró 1 a las 09:39 (hora local) y `silencio-cero-lambda-errores` pasó de `OK` a `ALARM` a las 09:40:51, unos 3 minutos después del error. Después vuelve a `OK` sola. Las alarmas de limitación y de 5xx no se provocaron.
 - **Retiro:** `aws cloudformation delete-stack --region us-east-2 --stack-name silencio-alarms`.
