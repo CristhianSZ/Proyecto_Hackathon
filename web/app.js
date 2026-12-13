@@ -92,7 +92,8 @@ function render(result) {
     const counts = `Referencia: ${number(reference.count)} registros. Lote evaluado: ${number(current.count)}.`;
     const missingText = missing == null ? ' No hay una comparación de identificadores disponible para esta ejecución.' : ` Faltan ${number(missing)} identificadores de la referencia.`;
     const medianText = difference == null ? ' No se dispone de variación porcentual de la mediana.' : ` La mediana del lote varía ${difference >= 0 ? '+' : ''}${difference.toFixed(1)} % frente a la referencia.`;
-    $('decision-summary').textContent = counts + missingText + medianText;
+    const context = result.scenario === 'legitimate_change' ? ' Simulación: el cambio está presente en la fuente y en la salida; una señal estadística no demuestra un error.' : '';
+    $('decision-summary').textContent = counts + missingText + medianText + context;
   }
   $('decision-publication').textContent = overview.published ? `Último lote aprobado disponible: mediana ${number(overview.published.metrics.median)}. Verificá su procedencia antes de usarlo.` : 'No hay un lote aprobado disponible para comparar.';
   $('status').textContent = result ? (result.status === 'retained' ? 'Lote retenido' : 'Lote aprobado') : 'Esperando ejecución';

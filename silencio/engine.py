@@ -42,6 +42,19 @@ def inject(rows, scenario, percent):
     return result
 
 
+def simulate(rows, scenario, percent):
+    """Devuelve fuente de la corrida, salida y referencia histórica aisladas."""
+    if scenario != "legitimate_change":
+        return deepcopy(rows), inject(rows, scenario, percent), deepcopy(rows)
+    if not 0 <= percent <= 100:
+        raise ValueError("El porcentaje debe estar entre 0 y 100")
+    source = deepcopy(rows)
+    for row in source[:round(len(source) * percent / 100)]:
+        if _number(row.get("price")) is not None:
+            row["price"] = _number(row["price"]) * 1.5
+    return source, deepcopy(source), deepcopy(rows)
+
+
 def evaluate(source, output, policy, reference=None, now=None):
     id_field = policy["id_field"]
     value_field = policy["value_field"]

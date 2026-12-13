@@ -5,7 +5,7 @@ import os
 import uuid
 from pathlib import Path
 
-from silencio.engine import evaluate, inject, metrics
+from silencio.engine import evaluate, metrics, simulate
 from silencio.investigator import investigate, investigate_ollama
 from silencio.store import Store
 
@@ -25,8 +25,8 @@ class DemoService:
             row["id"] = str(index)
 
     def run(self, scenario, percent, run_id=None):
-        candidate = inject(self.source, scenario, percent)
-        result = evaluate(self.source, candidate, POLICY)
+        source, candidate, reference = simulate(self.source, scenario, percent)
+        result = evaluate(source, candidate, POLICY, reference=reference)
         run_id = run_id or str(uuid.uuid4())
         result.update({"run_id": run_id, "dataset_id": "autos-demo", "scenario": scenario,
                        "percent": percent, "source_count": len(self.source), "contract_version": "1",

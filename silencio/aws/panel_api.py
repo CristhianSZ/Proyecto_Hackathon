@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 
 from silencio.aws.investigation_api import _reply
-from silencio.engine import evaluate, inject, metrics
+from silencio.engine import evaluate, metrics, simulate
 from silencio.service import DATA, POLICY
 
 _NS = uuid.UUID("6f1c1d6e-0000-4000-8000-000000000001")
@@ -70,7 +70,8 @@ def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=
                 scenario, percent = body.get("scenario", "clean"), int(body.get("percent", 0))
                 if not store.take_quota(owner, "runs", clock(), run_limit):
                     return _reply(429, {"error": "Alcanzaste el límite diario de experimentos"})
-                result = evaluate(SOURCE, inject(SOURCE, scenario, percent), POLICY)
+                source, candidate, reference = simulate(SOURCE, scenario, percent)
+                result = evaluate(source, candidate, POLICY, reference=reference)
                 run_id = str(uuid.uuid4())
                 result.update({"run_id": run_id, "dataset_id": "autos-demo", "scenario": scenario, "percent": percent,
                                "source_count": len(SOURCE), "contract_version": "1", "affected_products": ["dashboard de precios"],

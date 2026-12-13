@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from silencio.engine import evaluate, inject, metrics
+from silencio.engine import evaluate, inject, metrics, simulate
 
 
 class EngineTests(unittest.TestCase):
@@ -44,9 +44,13 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(self.source[0]["price"], 10000)
 
     def test_legitimate_price_change_in_both_source_and_output(self):
-        changed = inject(self.source, "price_scale", 100)
-        result = evaluate(changed, changed, self.policy)
+        source, output, reference = simulate(self.source, "legitimate_change", 100)
+        result = evaluate(source, output, self.policy, reference=reference)
         self.assertEqual(result["status"], "approved")
+        self.assertEqual(result["comparison"]["median_percent"], 50)
+        self.assertIn("median_change", [item["rule"] for item in result["findings"]])
+        self.assertNotIn("source_mismatch", [item["rule"] for item in result["findings"]])
+        self.assertEqual(self.source[0]["price"], 10000)
 
     def test_non_numeric_and_non_finite_values_are_blocked(self):
         output = [dict(row) for row in self.source]
