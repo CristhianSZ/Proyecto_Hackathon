@@ -6,7 +6,7 @@ Proyecto del hackathon de Código Facilito, reto «Productividad laboral».
 
 ## Cómo evaluarlo en unos minutos
 
-1. Abre el panel desplegado en AWS: <https://main.d2czy28tdv2sn5.amplifyapp.com>, pulsa «Entrar con Cognito» y, si no tienes cuenta, «Create an account» (la pantalla de Cognito está en inglés; la cuenta queda confirmada al instante, sin correo, con una contraseña de al menos 12 caracteres).
+1. Abre el panel desplegado en AWS: <https://main.d2czy28tdv2sn5.amplifyapp.com>, pulsa «Continuar con Cognito» y, si no tienes cuenta, «Crear una cuenta» (la cuenta queda confirmada al instante, sin correo, con una contraseña de al menos 12 caracteres).
 2. Elige «Pérdida de registros» al 60 % y pulsa «Ejecutar experimento»: el lote queda retenido y el panel muestra qué control lo detuvo y con qué valores.
 3. Pulsa «Investigar con IA»: un agente de Amazon Bedrock consulta la evidencia con una herramienta y propone hipótesis (no confirmadas) y próximos pasos. Las cifras vienen del motor, no del modelo.
 4. En «Banco de pruebas» pulsa «Ejecutar banco»: 45 casos reproducibles. Hoy detecta 25 de 25 errores etiquetados, no bloquea ninguno de los 12 cambios válidos y muestra 8 puntos ciegos conocidos con la razón de cada uno.

@@ -10,7 +10,17 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div id="login" class="panel" hidden style="position:fixed;inset:0;z-index:9;place-content:center;gap:8px;background:#0e1013;padding:24px"><h2>Iniciar sesión</h2><div id="login-managed" hidden><button id="login-managed-btn">Entrar con Cognito</button></div><div id="login-legacy"><input id="user" placeholder="Usuario" autocomplete="username"><input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password"><button id="login-btn">Entrar</button></div><p id="login-error"></p></div>
+  <div id="login" hidden>
+    <header class="login-header"><div class="brand"><span class="mark">◈</span> SILENCIO CERO</div><span class="login-header-note">LABORATORIO DE DATOS</span></header>
+    <main class="login-main">
+      <section class="login-intro"><p class="eyebrow">CALIDAD DE DATOS</p><h1>Escuchá lo que tus datos<br><em>tienen para decir.</em></h1><p>Identificá errores silenciosos antes de que afecten tus decisiones.</p></section>
+      <section class="login-card" aria-labelledby="login-title"><div class="section-label">BIENVENIDO</div><h2 id="login-title">Entrá al laboratorio</h2><p>Accedé para explorar los datos y evaluar tus controles.</p>
+        <div id="login-managed" hidden><button id="login-managed-btn" class="login-primary">Continuar con Cognito <span aria-hidden="true">↗</span></button></div>
+        <div id="login-legacy"><label for="user">Usuario</label><input id="user" placeholder="Usuario" autocomplete="username"><label for="pass">Contraseña</label><input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password"><button id="login-btn" class="login-primary">Iniciar sesión <span aria-hidden="true">↗</span></button></div>
+        <p id="login-error" role="alert"></p><p class="login-note">Acceso seguro gestionado por Amazon Cognito.</p>
+      </section>
+    </main>
+  </div>
   <header class="top"><div class="brand"><span class="mark">◈</span> SILENCIO CERO</div><span class="env"><i></i> Laboratorio local</span><button class="secondary" id="logout" hidden>Cerrar sesión</button></header>
   <main>
     <section class="intro"><div><p class="eyebrow">OBSERVABILIDAD DE DATOS</p><h1>Escuchá lo que tus datos<br><em>tienen para decir.</em></h1><p>Investigá alteraciones antes de que lleguen a tus decisiones.</p></div><div class="source"><span>CONJUNTO ACTIVO</span><strong>Autos usados</strong><small>Muestra de estudio · 961 registros</small></div></section>

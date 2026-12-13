@@ -43,7 +43,7 @@ class PkceTests(unittest.TestCase):
     def test_authorize_url_uses_code_flow_and_s256_without_secrets(self):
         url = self.r["url"]
         for part in ("https://auth.example.com/oauth2/authorize?", "response_type=code", "client_id=cid", "code_challenge_method=S256",
-                     "code_challenge=ch", "state=st", "scope=openid+email", "redirect_uri=https%3A%2F%2Fapp.example.com%2F"):
+                     "code_challenge=ch", "state=st", "scope=openid+email", "lang=es", "redirect_uri=https%3A%2F%2Fapp.example.com%2F"):
             self.assertIn(part, url)
         self.assertNotIn("client_secret", url)
         self.assertIn("https://auth.example.com/logout?", self.r["logout"])

@@ -8,7 +8,7 @@
   }
   function authorizeUrl(cfg, redirectUri, state, codeChallenge) {
     const q = new URLSearchParams({response_type: 'code', client_id: cfg.clientId, redirect_uri: redirectUri,
-      scope: 'openid email', state, code_challenge: codeChallenge, code_challenge_method: 'S256'});
+      scope: 'openid email', lang: 'es', state, code_challenge: codeChallenge, code_challenge_method: 'S256'});
     return `https://${cfg.domain}/oauth2/authorize?${q}`;
   }
   function logoutUrl(cfg, redirectUri) {
