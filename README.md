@@ -2,6 +2,8 @@
 
 Herramienta para investigar errores silenciosos en conjuntos de datos y evitar la publicación de lotes sospechosos. El primer caso de demostración utiliza avisos de autos usados.
 
+La ampliación planificada para probar los controles con errores y cambios legítimos se describe en [docs/plan-banco-pruebas-calidad.md](docs/plan-banco-pruebas-calidad.md). Sus funcionalidades nuevas todavía no están implementadas.
+
 Los datos de ejemplo proceden del proyecto de estudio de autos (ver más abajo). Se puede ejecutar en local o en AWS.
 
 ## Versión en AWS (región us-east-2)

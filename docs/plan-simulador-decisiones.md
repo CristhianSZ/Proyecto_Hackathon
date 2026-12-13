@@ -1,5 +1,7 @@
 # Simulador de decisiones: plan de implementación
 
+**Continuación planificada:** el [banco de pruebas de calidad](plan-banco-pruebas-calidad.md) amplía este trabajo con escenarios reproducibles, cambios legítimos y medición de errores detectados y no detectados. Este documento conserva el historial del simulador; no implica que esa ampliación ya esté implementada.
+
 Objetivo: mostrar cómo un lote evaluado puede cambiar una decisión de precios, mantener visible la última publicación aprobada e investigar evidencia sin presentar hipótesis como hechos. El caso de autos es demostrativo; los controles siguen siendo reutilizables bajo su contrato.
 
 ## Etapas y aceptación
