@@ -122,7 +122,60 @@ def t_timestamps(src, p, seed):
     return src, out, deepcopy(src)
 
 
-TRANSFORMS = {"clean": t_clean, "drop": t_drop, "scale": t_scale, "duplicate_ids": t_duplicate_ids,
+def t_reference_unstable(src, p, seed):
+    """Referencia histórica sin claves estables: IDs repetidos. La comparación entre corridas no es posible."""
+    ref = deepcopy(src)
+    for row in ref[:p["n"]]:
+        row["id"] = ref[-1]["id"]
+    return src, deepcopy(src), ref
+
+
+def t_with_key(src, p, seed):
+    new = deepcopy(src)
+    for row in new:
+        row["sku"] = f"{row['brand']}-{row['year']}-{row['id']}"
+    return new, deepcopy(new), deepcopy(new)
+
+
+def t_convert_all(src, p, seed):
+    out = deepcopy(src)
+    for row in out:
+        row["price"] = round(float(row["price"]) / p["rate"], 2)
+    return src, out, deepcopy(src)
+
+
+def t_new_category(src, p, seed):
+    out = deepcopy(src)
+    for i in _pick(src, p["pct"], seed):
+        out[i]["fuel"] = p["value"]
+    return src, out, deepcopy(src)
+
+
+def t_rename_column(src, p, seed):
+    out = deepcopy(src)
+    for row in out:
+        row[p["to"]] = row.pop(p["from"])
+    return src, out, deepcopy(src)
+
+
+def t_id_whitespace(src, p, seed):
+    out = deepcopy(src)
+    for i in _pick(src, p["pct"], seed):
+        out[i]["id"] = out[i]["id"] + " "
+    return src, out, deepcopy(src)
+
+
+def t_combined(src, p, seed):
+    _, out, ref = t_drop(src, {"pct": p["drop_pct"]}, seed)
+    out = deepcopy(out)
+    for i in _pick(out, p["scale_pct"], seed + 1):
+        out[i]["price"] = float(out[i]["price"]) / 100
+    return src, out, ref
+
+
+TRANSFORMS = {"reference_unstable": t_reference_unstable, "with_key": t_with_key, "convert_all": t_convert_all,
+              "new_category": t_new_category, "rename_column": t_rename_column,
+              "id_whitespace": t_id_whitespace, "combined": t_combined, "clean": t_clean, "drop": t_drop, "scale": t_scale, "duplicate_ids": t_duplicate_ids,
               "blank_field": t_blank_field, "unknown_ids": t_unknown_ids, "invalid_numbers": t_invalid_numbers,
               "legit_price_change": t_legit_price_change, "legit_add_remove": t_legit_add_remove,
               "source_error": t_source_error, "plausible_shift": t_plausible_shift,
@@ -155,7 +208,8 @@ def run_case(case, source, policy=POLICY):
     result = evaluate(src, out, merged, reference=ref, now=NOW)
     observed = {"decision": "retain" if result["status"] == "retained" else "approve",
                 "blocking": sorted({f["rule"] for f in result["findings"] if f["blocking"]}),
-                "signals": sorted({f["rule"] for f in result["findings"]})}
+                "signals": sorted({f["rule"] for f in result["findings"]}),
+                "comparable": result["comparison"]["missing_reference_ids"] is not None}
     expect = case["expect"]
     wanted = set(expect.get("rules", []))
     if expect["decision"] == "retain":
@@ -166,9 +220,11 @@ def run_case(case, source, policy=POLICY):
     else:
         verdict = "false_positive" if observed["decision"] == "retain" else (
             "approved" if wanted <= set(observed["signals"]) else "approved_missing_signal")
+    if "comparable" in expect and expect["comparable"] != observed["comparable"]:
+        verdict = "comparability_mismatch"
     return {"id": case["id"], "description": case.get("description", ""), "kind": expect["kind"],
             "expected": {"decision": expect["decision"], "rules": sorted(wanted)},
-            "observed": observed, "verdict": verdict}
+            "observed": observed, "verdict": verdict, "label_comparable": expect.get("comparable")}
 
 
 def _rate(num, den):
@@ -187,9 +243,63 @@ def summarize(results):
             "missed": len(positives) - tp, "recall": _rate(tp, len(positives)),
             "valid_changes": len(negatives), "wrongly_blocked": fp,
             "false_positive_rate": _rate(fp, len(negatives)),
+            "comparability_mismatch": sum(r["verdict"] == "comparability_mismatch" for r in results),
             "wrong_rule": sum(r["verdict"] == "detected_other_rule" for r in positives),
             "missing_signal": sum(r["verdict"] == "approved_missing_signal" for r in negatives),
             "blind_spots": [{"id": r["id"], "caught": r["observed"]["decision"] == "retain"} for r in blind]}
+
+
+MAX_CATALOG_BYTES = 200_000
+MAX_CASES = 200
+POLICY_KEYS = {"min_coverage", "max_null_fraction", "max_median_change"}
+
+
+def sample_hash():
+    import hashlib
+    return hashlib.sha256(DATA.read_bytes()).hexdigest()
+
+
+def export_catalog(path=CATALOG, results=None):
+    """Catálogo + muestra de referencia (hash) y, si se pasa, resultados. No incluye filas de datos."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    out = {**data, "sample_sha256": sample_hash()}
+    if results is not None:
+        out["results"] = [{k: r[k] for k in ("id", "verdict", "observed")} for r in results]
+    return out
+
+
+def import_catalog(raw):
+    """Valida un catálogo recibido como texto. Solo JSON: nunca se ejecuta código del archivo."""
+    if isinstance(raw, str):
+        if len(raw.encode("utf-8")) > MAX_CATALOG_BYTES:
+            raise ValueError("El catálogo supera el tamaño permitido")
+        raw = json.loads(raw)
+    cases = validate_catalog(raw)
+    if len(cases) > MAX_CASES:
+        raise ValueError("Demasiados casos")
+    for case in cases:
+        if set(case) - {"id", "description", "transform", "params", "seed", "policy", "expect"}:
+            raise ValueError(f"Campos no permitidos en {case['id']}")
+        for key, value in (case.get("params") or {}).items():
+            if not isinstance(key, str) or not isinstance(value, (int, float, str)) or len(str(value)) > 100:
+                raise ValueError(f"Parámetro inválido en {case['id']}")
+    return cases, raw.get("sample_sha256")
+
+
+def run_cases(cases, policy_override=None, previous=None):
+    """Ejecuta casos con la política vigente (más ajustes numéricos permitidos) y compara con una corrida previa."""
+    if policy_override:
+        if set(policy_override) - POLICY_KEYS or not all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in policy_override.values()):
+            raise ValueError("Ajuste de política no permitido")
+    policy = {**POLICY, **(policy_override or {})}
+    source = load_source()
+    results = [run_case(case, source, policy) for case in cases]
+    changes = []
+    if previous:
+        before = {r["id"]: r["verdict"] for r in previous}
+        changes = [{"id": r["id"], "before": before[r["id"]], "after": r["verdict"]}
+                   for r in results if r["id"] in before and before[r["id"]] != r["verdict"]]
+    return {"results": results, "summary": summarize(results), "changes": changes, "policy": policy}
 
 
 def run(path=CATALOG):
@@ -206,7 +316,7 @@ def main(argv=None):
         print(f"{r['verdict']:<24} {r['kind']:<12} {r['id']:<28} esperado={r['expected']['decision']:<7} "
               f"observado={r['observed']['decision']:<7} señales={','.join(r['observed']['signals']) or '-'}")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    failed = summary["missed"] or summary["wrongly_blocked"] or summary["wrong_rule"] or summary["missing_signal"]
+    failed = summary["comparability_mismatch"] or summary["missed"] or summary["wrongly_blocked"] or summary["wrong_rule"] or summary["missing_signal"]
     return 1 if failed else 0
 
 

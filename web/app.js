@@ -184,3 +184,59 @@ if (CFG.apiBase) document.querySelector('.env').lastChild.textContent = ' Nube �
 $('login-btn').onclick = login;
 if (CFG.apiBase && !token) showLogin();
 else refresh(null).catch(error => $('findings').textContent = error.message);
+
+// --- Banco de pruebas (solo en el laboratorio local) ---
+if (CFG.apiBase) $('bench').hidden = true;
+let benchCatalog = null;
+const verdictText = {detected:'Detectado', detected_other_rule:'Detectado con otra regla', false_negative:'No detectado', approved:'Aprobado', approved_missing_signal:'Aprobado sin la señal esperada', false_positive:'Bloqueo incorrecto', comparability_mismatch:'Comparabilidad distinta'};
+const pct = (v) => v == null ? 'no evaluable' : `${(v * 100).toFixed(0)} %`;
+function benchCard(title, value, note) {
+  const card = document.createElement('article'); card.className = 'metric';
+  const t = document.createElement('span'); t.textContent = title;
+  const v = document.createElement('strong'); v.textContent = value;
+  const n = document.createElement('small'); n.textContent = note;
+  card.append(t, v, n); return card;
+}
+function showBench(out) {
+  const s = out.summary, box = $('bench-summary'); box.replaceChildren();
+  box.append(benchCard('ERRORES DETECTADOS', `${s.caught} de ${s.errors_to_catch}`, `Cobertura ${pct(s.recall)}`),
+             benchCard('CAMBIOS VÁLIDOS BLOQUEADOS', `${s.wrongly_blocked} de ${s.valid_changes}`, `Falsos positivos ${pct(s.false_positive_rate)}`),
+             benchCard('PUNTOS CIEGOS', String(s.blind_spots.length), s.blind_spots.map(b => b.caught ? `${b.id} (detectado)` : b.id).join(', ') || 'Ninguno'));
+  const table = document.createElement('table'); table.className = 'bench-table';
+  const head = table.createTHead().insertRow();
+  for (const h of ['Caso', 'Tipo', 'Esperado', 'Observado', 'Señales', 'Resultado']) { const th = document.createElement('th'); th.textContent = h; head.appendChild(th); }
+  const body = table.createTBody();
+  const changed = new Set((out.changes || []).map(c => c.id));
+  for (const r of out.results) {
+    const row = body.insertRow(); row.title = r.description;
+    if (changed.has(r.id)) row.className = 'changed';
+    const kind = {error:'Error', valid_change:'Cambio válido', blind_spot:'Punto ciego'}[r.kind];
+    const cells = [r.id, kind, r.expected.decision === 'retain' ? 'Bloquear' : 'Aprobar', r.observed.decision === 'retain' ? 'Bloqueó' : 'Aprobó', r.observed.signals.join(', ') || '—', verdictText[r.verdict] || r.verdict];
+    cells.forEach((text, i) => { const td = row.insertCell(); td.textContent = text; if (i === 5) td.className = `verdict ${r.verdict}`; });
+  }
+  $('bench-table').replaceChildren(table);
+  const notes = [];
+  if (out.changes?.length) notes.push(`${out.changes.length} caso(s) cambiaron respecto de la corrida anterior (resaltados).`);
+  if (out.sample_matches === false) notes.push('El catálogo importado se creó con otra muestra de datos.');
+  $('bench-message').textContent = notes.join(' ');
+}
+async function runBench() {
+  $('bench-run').disabled = true; $('bench-message').textContent = 'Ejecutando…';
+  try {
+    const body = {};
+    if (benchCatalog) body.catalog = benchCatalog;
+    const cov = $('bench-cov').value; if (cov !== '') body.policy = {min_coverage: Number(cov)};
+    showBench(await request('/api/bench', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}));
+  } catch (error) { $('bench-message').textContent = error.message; }
+  finally { $('bench-run').disabled = false; }
+}
+$('bench-run').onclick = runBench;
+$('bench-file').onchange = async (event) => {
+  const file = event.target.files[0]; if (!file) return;
+  try { if (file.size > 200000) throw new Error('El archivo supera 200 KB'); benchCatalog = JSON.parse(await file.text()); $('bench-message').textContent = `Catálogo «${file.name}» cargado. Pulsá Ejecutar banco.`; }
+  catch (error) { benchCatalog = null; $('bench-message').textContent = `Archivo inválido: ${error.message}`; }
+};
+$('bench-export').onclick = async () => {
+  const data = await request('/api/bench/catalog');
+  const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'})); link.download = 'catalogo-banco-pruebas.json'; link.click(); URL.revokeObjectURL(link.href);
+};

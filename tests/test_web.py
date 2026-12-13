@@ -74,3 +74,29 @@ class WebTests(unittest.TestCase):
                 server.shutdown()
                 server.server_close()
                 thread.join()
+
+    def test_bench_over_http_compares_runs_and_rejects_bad_policy(self):
+        with tempfile.TemporaryDirectory() as directory:
+            server = make_server("127.0.0.1", 0, Path(directory) / "runs.sqlite")
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            base = f"http://127.0.0.1:{server.server_port}"
+            def post(body):
+                request = Request(base + "/api/bench", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, method="POST")
+                with urlopen(request) as response:
+                    return json.load(response)
+            try:
+                first = post({})
+                self.assertEqual(first["summary"]["missed"], 0)
+                self.assertEqual(first["changes"], [])
+                second = post({"policy": {"min_coverage": 0.99}})
+                self.assertTrue(second["changes"])
+                with urlopen(base + "/api/bench/catalog") as response:
+                    self.assertEqual(json.load(response)["version"], 1)
+                with self.assertRaises(HTTPError) as error:
+                    post({"policy": {"max_age_hours": 1}})
+                self.assertEqual(error.exception.code, 400)
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()

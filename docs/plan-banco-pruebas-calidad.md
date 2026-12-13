@@ -47,12 +47,18 @@ Las etapas son entregables locales y pueden dividirse en commits menores; no se 
 
 ## Estado (13 de diciembre de 2026)
 
-Etapas 1 a 3 implementadas en local: formato de caso versionado (`data/bench_cases.json`, versión 1), generadores deterministas con semilla que trabajan sobre copias (`silencio/bench.py`) y matriz de detección. Se ejecuta con `python -m silencio.bench` (código de salida 1 si hay errores sin detectar, bloqueos incorrectos, regla distinta o señal ausente). No publica lotes, no usa IA y no toca AWS.
+Las siete etapas están completas en local. La etapa 7 es un estudio: no se desplegó nada del banco en AWS (ver [banco-pruebas-despliegue-presupuesto.md](banco-pruebas-despliegue-presupuesto.md)).
 
-Resultado con la política actual de la demo (23 casos sobre `data/autos.csv`):
+- **Etapas 1 a 3:** formato versionado (`data/bench_cases.json`, versión 1), generadores deterministas con semilla sobre copias (`silencio/bench.py`) y matriz de detección. `python -m silencio.bench` devuelve código 1 si hay errores sin detectar, bloqueos incorrectos, regla distinta, señal ausente o comparabilidad distinta.
+- **Etapa 4:** referencias no comparables (IDs repetidos en la referencia) se marcan como no comparables y no se infiere pérdida; clave estable configurable (`id_field`); altas y bajas válidas.
+- **Etapa 5:** exportar e importar catálogos (solo JSON, máximo 200 KB y 200 casos, parámetros numéricos o de texto corto, sin filas de datos, con hash de la muestra); panel local con resumen, tabla, comparación con la corrida anterior y ajuste numérico de la política para ver regresiones.
+- **Etapa 6:** casos nuevos: moneda cambiada, categoría inesperada, columna renombrada, IDs con espacios y errores combinados.
 
-- Errores etiquetados: 13 de 13 detectados, todos con la regla esperada.
-- Cambios válidos (cambio de precio, altas, bajas, lote limpio, intensidad cero, fecha reciente): 8 de 8 aprobados; el cambio total de precio advierte con `median_change` sin bloquear.
-- Puntos ciegos documentados (no cuentan como fallo del control): pérdida del 5 % por debajo del umbral de cobertura y error que ya viene en la fuente. Ambos pasan.
+Resultado con la política actual de la demo (30 casos sobre `data/autos.csv`):
 
-Estas etiquetas son verdad controlada de la simulación, no medición en producción. Quedan pendientes las etapas 4 a 7: claves estables y referencias no comparables, exportación/importación y vista en el panel, ampliación (unidad o moneda, categorías, esquema, errores combinados) y revisión de despliegue y presupuesto antes de subir nada a AWS.
+- Errores etiquetados: 17 de 17 detectados, con la regla esperada.
+- Cambios válidos: 10 de 10 aprobados; el cambio total de precio advierte con `median_change` sin bloquear.
+- Puntos ciegos documentados (no cuentan como fallo del control): pérdida del 5 % bajo el umbral de cobertura, error que ya viene en la fuente y categoría inesperada (no hay control de categorías). Los tres pasan.
+- Comparabilidad: la referencia con IDs repetidos se reconoce como no comparable.
+
+Estas etiquetas son verdad controlada de la simulación, no medición en producción. No se midió tiempo frente a revisión manual ni se afirma superioridad frente a otras herramientas.

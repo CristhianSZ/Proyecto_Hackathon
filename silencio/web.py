@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+from silencio import bench
 from silencio.service import DemoService
 from silencio.local_jobs import LimitError, LocalJobs
 
@@ -29,6 +30,8 @@ def make_server(host="127.0.0.1", port=8000, database=ROOT / "data/runtime/runs.
             path = urlparse(self.path).path
             if path == "/api/overview":
                 return self.send_json(service.overview())
+            if path == "/api/bench/catalog":
+                return self.send_json(bench.export_catalog())
             if path.startswith("/api/jobs/"):
                 job = jobs.get(path.removeprefix("/api/jobs/"))
                 return self.send_json(job or {"error": "Investigación no encontrada"}, 200 if job else 404)
@@ -53,12 +56,24 @@ def make_server(host="127.0.0.1", port=8000, database=ROOT / "data/runtime/runs.
                 if self.headers.get_content_type() != "application/json":
                     return self.send_json({"error": "Se requiere application/json"}, 415)
                 length = int(self.headers.get("Content-Length", "0"))
-                if length < 0 or length > 10000:
+                limit = bench.MAX_CATALOG_BYTES if urlparse(self.path).path == "/api/bench" else 10000
+                if length < 0 or length > limit:
                     raise ValueError("Solicitud demasiado grande")
                 data = json.loads(self.rfile.read(length) or b"{}")
                 if not isinstance(data, dict):
                     raise ValueError("Se requiere un objeto JSON")
                 path = urlparse(self.path).path
+                if path == "/api/bench":
+                    # Sin "catalog" se usa el catálogo incluido. Guarda la última corrida para comparar versiones.
+                    last = Path(database).parent / "bench_last.json"
+                    cases, sample = (bench.import_catalog(data["catalog"]) if "catalog" in data
+                                     else (bench.validate_catalog(json.loads(bench.CATALOG.read_text(encoding="utf-8"))), None))
+                    previous = json.loads(last.read_text(encoding="utf-8")) if last.exists() else None
+                    outcome = bench.run_cases(cases, data.get("policy"), previous)
+                    outcome["sample_matches"] = None if sample is None else sample == bench.sample_hash()
+                    last.parent.mkdir(parents=True, exist_ok=True)
+                    last.write_text(json.dumps(outcome["results"], ensure_ascii=False), encoding="utf-8")
+                    return self.send_json(outcome)
                 if path == "/api/jobs":
                     return self.send_json(jobs.start(data.get("run_id")), 202)
                 if path.startswith("/api/jobs/") and path.endswith("/retry"):

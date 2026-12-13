@@ -4,3 +4,7 @@
 #login{display:grid}#login[hidden]{display:none}
 #login h2,#login p{color:#f2f2f2}#login input{padding:8px}
 .report-line{margin:0 0 6px;line-height:1.5;white-space:normal}.report-head{margin-top:14px;font-weight:700;letter-spacing:.04em}
+
+#bench{margin-top:24px;padding:24px}.bench-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.bench-actions input[type=number]{width:70px;padding:6px}.file{cursor:pointer;padding:8px 14px}
+.bench-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}.bench-table{width:100%;border-collapse:collapse;font-size:13px}.bench-table th,.bench-table td{text-align:left;padding:6px 8px;border-bottom:1px solid #dde3dc}.bench-table tr.changed{background:#fff4dc}
+.verdict.detected,.verdict.approved{color:#1f6b4f}.verdict.false_negative,.verdict.false_positive,.verdict.comparability_mismatch{color:#a33}

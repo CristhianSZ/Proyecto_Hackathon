@@ -39,6 +39,16 @@ Abrir http://127.0.0.1:8000. Ejecutar primero el escenario limpio para publicar 
 
 El servidor escucha únicamente en la computadora local y no incorpora autenticación. No está preparado para exposición pública ni sustituye la autenticación con Cognito prevista para AWS.
 
+## Banco de pruebas de calidad
+
+Mide qué detectan los controles con 30 casos reproducibles (errores, cambios válidos y puntos ciegos conocidos), sobre copias y sin IA:
+
+```powershell
+python -m silencio.bench
+```
+
+Con la política de la demo detecta 17 de 17 errores etiquetados y no bloquea ninguno de los 10 cambios válidos; tres puntos ciegos quedan a la vista (pérdida bajo el umbral, error ya presente en la fuente y categorías inesperadas). Son resultados sobre simulaciones, no sobre producción. El panel local incluye la sección «Banco de pruebas» para ejecutarlo, importar y exportar catálogos y ver el efecto de cambiar la cobertura mínima. En AWS todavía no está desplegado: ver [docs/banco-pruebas-despliegue-presupuesto.md](docs/banco-pruebas-despliegue-presupuesto.md).
+
 ## Datos de demostración
 
 `data/autos.csv` proviene de `MODULO2/airflow-docker/data/transformed_autos_data.csv` del proyecto de estudio de autos. Contiene 961 filas y no incluye el identificador original. El servicio asigna IDs según la posición de cada fila dentro de esta copia para comparar la fuente y la salida en el laboratorio. Esos IDs no sirven para seguir avisos entre capturas distintas. La fecha exacta de extracción del archivo no está verificada.
