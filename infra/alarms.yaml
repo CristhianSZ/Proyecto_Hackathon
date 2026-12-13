@@ -1,0 +1,69 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Alarmas de SILENCIO CERO - errores y limitaciones de Lambda y respuestas 5xx de la API
+Parameters:
+  FunctionName: {Type: String, Default: silencio-cero-api}
+  ApiId: {Type: String, Description: "Id de la API HTTP (aws apigatewayv2 get-apis)"}
+  AlertEmail:
+    Type: String
+    Default: ""
+    Description: "Correo que recibe los avisos. Si se deja vacio, las alarmas cambian de estado pero nadie recibe correo. AWS exige confirmar la suscripcion desde el mensaje que envia."
+Conditions:
+  HasEmail: !Not [!Equals [!Ref AlertEmail, ""]]
+Resources:
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties: {TopicName: silencio-cero-alertas}
+  AlertSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasEmail
+    Properties: {TopicArn: !Ref AlertTopic, Protocol: email, Endpoint: !Ref AlertEmail}
+  # Excepciones no controladas del worker (fallos de investigacion) y tiempos agotados (concesion vencida).
+  # Un HTTP 503 devuelto por la API NO cuenta aqui: lo cubre la alarma de 5xx.
+  LambdaErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: silencio-cero-lambda-errores
+      AlarmDescription: "La Lambda fallo (excepcion o tiempo agotado). Revisar el grupo de logs /aws/lambda/silencio-cero-api."
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{Name: FunctionName, Value: !Ref FunctionName}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+  # El limite de concurrencia de la cuenta es 10: una racha de peticiones puede ser limitada.
+  LambdaThrottles:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: silencio-cero-lambda-limitada
+      AlarmDescription: "La Lambda fue limitada por concurrencia."
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions: [{Name: FunctionName, Value: !Ref FunctionName}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+  Api5xx:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: silencio-cero-api-5xx
+      AlarmDescription: "La API devolvio respuestas 5xx (incluye los 503 controlados de la Lambda)."
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions: [{Name: ApiId, Value: !Ref ApiId}, {Name: Stage, Value: $default}]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+Outputs:
+  TopicArn: {Value: !Ref AlertTopic}

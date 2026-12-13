@@ -51,6 +51,12 @@ python -m silencio.bench
 
 Con la política de la demo detecta 25 de 25 errores etiquetados y no bloquea ninguno de los 12 cambios válidos; ocho puntos ciegos quedan a la vista (pérdida bajo el umbral de cobertura, error que ya viene en la fuente, categoría inesperada, precios negativos, precios atípicos, año imposible, mayúsculas que rompen las categorías y texto con codificación corrupta). Los errores comunes que sí detecta incluyen precios en cero, con coma decimal o símbolo de moneda, redondeados, IDs mal convertidos, nulos en campos requeridos y doble carga. Son resultados sobre simulaciones, no sobre producción. El panel local incluye la sección «Banco de pruebas» para ejecutarlo, importar y exportar catálogos y ver el efecto de cambiar la cobertura mínima. También está desplegado en AWS (misma sección del panel, con límite de 20 ejecuciones por usuario y día): ver [docs/banco-pruebas-despliegue-presupuesto.md](docs/banco-pruebas-despliegue-presupuesto.md).
 
+## Operación (Windows)
+
+- `scripts\doctor.ps1`: diagnostica CLI, sesión, cuenta, región y recursos (solo lectura).
+- `scripts\check-preview.ps1`: comprueba el panel, la configuración, el rechazo sin token y CORS sin crear ejecuciones.
+- `infra/alarms.yaml`: alarmas de errores de Lambda, limitaciones y 5xx de la API. Detalle, costos y procedimiento en [docs/operacion-y-alertas.md](docs/operacion-y-alertas.md).
+
 ## Datos de demostración
 
 `data/autos.csv` proviene de `MODULO2/airflow-docker/data/transformed_autos_data.csv` del proyecto de estudio de autos. Contiene 961 filas y no incluye el identificador original. El servicio asigna IDs según la posición de cada fila dentro de esta copia para comparar la fuente y la salida en el laboratorio. Esos IDs no sirven para seguir avisos entre capturas distintas. La fecha exacta de extracción del archivo no está verificada.
