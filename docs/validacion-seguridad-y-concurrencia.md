@@ -2,7 +2,7 @@
 
 ## Plantillas
 
-`cfn-lint` 1.63.0 sobre `infra/skeleton.yaml`, `infra/alarms.yaml`, `infra/storage.json` e `infra/investigation-destination.json`: sin hallazgos tras corregir un aviso (`!Sub` innecesario). Es validación de sintaxis y reglas generales; no sustituye una revisión de seguridad especializada.
+`cfn-lint` 1.63.0 sobre `infra/skeleton.yaml`, `infra/alarms.yaml` e `infra/storage.json`: sin hallazgos tras corregir un aviso (`!Sub` innecesario). Es validación de sintaxis y reglas generales; no sustituye una revisión de seguridad especializada.
 
 ## Revisión de seguridad (manual, sobre lo desplegado)
 

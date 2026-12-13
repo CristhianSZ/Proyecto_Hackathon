@@ -7,3 +7,6 @@ build_web/
 web.zip
 code.zip
 .amplify_app_id
+
+# Material local del video (no forma parte del repositorio)
+demo-video/

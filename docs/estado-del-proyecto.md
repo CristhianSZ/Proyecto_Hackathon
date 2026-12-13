@@ -33,4 +33,15 @@ Las cifras del banco proceden de simulaciones con etiquetas controladas sobre un
 
 ## Costos
 
-Estimados y medidos en [banco-pruebas-despliegue-presupuesto.md](banco-pruebas-despliegue-presupuesto.md) y [diseno-asincrono-y-presupuesto.md](diseno-asincrono-y-presupuesto.md). Retiro de recursos: [retiro-recursos.md](retiro-recursos.md).
+Todo cobra por uso: no hay servidores ni costo fijo, salvo unas alarmas de CloudWatch (unos 0,30 USD al mes, o 0 dentro del nivel gratuito). Valores medidos o publicados (tarifas de referencia, a verificar en la consola):
+
+| Operación | Medido | Costo aproximado |
+| --- | --- | --- |
+| Ejecutar el banco de 45 casos | unos 4,5 s en una Lambda de 512 MB | 0,00004 USD |
+| Investigación con IA | unos 2.400 tokens de entrada y 430 de salida | medio centavo de dólar |
+| Experimento (evaluación de un lote) | decenas de milisegundos de cómputo | del orden de 0,00001 USD |
+| Panel (Amplify), Cognito, API, S3 y DynamoDB | dentro de los niveles gratuitos con este uso | prácticamente 0 |
+
+**Cota diaria:** los topes globales (200 investigaciones, 300 ejecuciones del banco y 1.000 experimentos al día) más la limitación de 5 peticiones por segundo hacen que el gasto máximo de un día sea del orden de 1 USD, aunque se creen muchas cuentas. La cuenta tiene además un presupuesto mensual de 10 USD con alertas; las alertas avisan, no cortan el consumo.
+
+El método y la medición del banco están en [banco-pruebas-despliegue-presupuesto.md](banco-pruebas-despliegue-presupuesto.md). Retiro de recursos: [retiro-recursos.md](retiro-recursos.md).

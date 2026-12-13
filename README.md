@@ -42,7 +42,7 @@ Existen herramientas maduras de calidad de datos, como Great Expectations y Soda
 **Datos medidos de este proyecto**
 - Una ejecución del banco de 45 casos tarda unos 4,5 s en una Lambda de 512 MB: del orden de 0,00004 USD con la tarifa publicada de Lambda.
 - Una investigación usa unos 2.400 tokens de entrada y 430 de salida: del orden de medio centavo de dólar con las tarifas de referencia del modelo (a verificar).
-- La estimación mensual y su método están en [docs/banco-pruebas-despliegue-presupuesto.md](docs/banco-pruebas-despliegue-presupuesto.md) y [docs/diseno-asincrono-y-presupuesto.md](docs/diseno-asincrono-y-presupuesto.md).
+- Costos medidos y cota diaria de gasto en [docs/estado-del-proyecto.md](docs/estado-del-proyecto.md#costos) y [docs/banco-pruebas-despliegue-presupuesto.md](docs/banco-pruebas-despliegue-presupuesto.md).
 
 Para volúmenes grandes, las herramientas de la última columna son la opción adecuada; el límite de 5.000 filas es de esta versión, no del enfoque.
 
@@ -72,7 +72,6 @@ Para volúmenes grandes, las herramientas de la última columna son la opción a
 | `data/` | Muestra de autos, política de controles y catálogo del banco de pruebas |
 | `tests/` | Pruebas automáticas |
 | `docs/` | Diseño, operación, seguridad, costos y planes |
-| `demo-video/` | Herramientas para regenerar el video de la demostración |
 
 **Pruebas:** `python -m unittest discover -s tests` (algunas requieren Windows y Node.js y se omiten si no están).
 

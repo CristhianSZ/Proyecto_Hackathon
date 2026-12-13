@@ -12,7 +12,6 @@ El banco trabaja sobre copias aisladas. Los casos de prueba no publican lotes, n
 - Existen controles de fuente vacía, identificadores ausentes o duplicados, cobertura, identificadores desconocidos, campos requeridos, número inválido, discrepancia del valor frente a fuente y frescura opcional. El cambio de mediana es informativo, no bloqueante. La política de la demo exige ID, no precio; no atribuirle controles adicionales.
 - Hay comparación de métricas, retención y último lote aprobado en local; una investigación con IA es opcional. Las pruebas actuales cubren varios controles y un cambio legítimo, pero no producen matriz de detección, falsos positivos y negativos, ni guardan una batería portable.
 - El CLI acepta CSV y lista JSON bajo una política. La muestra `data/autos.csv` contiene 961 filas; sus IDs generados por posición sirven dentro de esa copia, no para vincular extracciones diferentes. No se dispone de fecha de extracción verificada. La frescura utiliza la fecha válida más reciente del lote: no garantiza que cada fila sea reciente.
-- El plan previo `plan-simulador-decisiones.md` registra trabajo local y diferencias de despliegue; sus notas históricas no prueban por sí mismas el estado de AWS actual. Confirmar versión desplegada antes de atribuirle funciones nuevas.
 
 ## Datos vivos y criterio de evaluación
 

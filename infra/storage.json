@@ -3,7 +3,7 @@
   "Description": "Almacenamiento privado de SILENCIO CERO para lotes, evidencia y estados, preparado localmente.",
   "Metadata": {
     "AWSToolsMetrics": {"AWSAgentToolkit": "aws-cloudformation@3"},
-    "com.aws.cloudformation.Context": {"ref": ["../docs/diseno-asincrono-y-presupuesto.md", "../docs/infraestructura-local.md"]}
+    "com.aws.cloudformation.Context": {"ref": ["../docs/arquitectura-y-flujos.md"]}
   },
   "Resources": {
     "DataBucket": {

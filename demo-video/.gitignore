@@ -1,7 +1,0 @@
-node_modules/
-recordings/
-output/
-diagnostics/
-recording-markers.json
-*.ass
-*.filter
