@@ -1,0 +1,214 @@
+"""Banco de pruebas de calidad: casos versionados, transformaciones aisladas y matriz de detección.
+
+Cada caso declara su intención (`expect`). Las etiquetas son la verdad controlada de la
+simulación, no prueba de lo que pasa en producción. No publica nada ni llama a IA.
+"""
+
+import csv
+import json
+import random
+import sys
+from copy import deepcopy
+from datetime import datetime, timezone
+from pathlib import Path
+
+from silencio.engine import evaluate
+from silencio.service import DATA, POLICY
+
+VERSION = 1
+CATALOG = Path(__file__).resolve().parent.parent / "data" / "bench_cases.json"
+NOW = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
+KINDS = {"error", "valid_change", "blind_spot"}
+
+
+def load_source():
+    with DATA.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    for index, row in enumerate(rows, start=1):
+        row["id"] = str(index)
+    return rows
+
+
+def _pick(rows, pct, seed):
+    count = round(len(rows) * pct / 100)
+    return set(random.Random(seed).sample(range(len(rows)), count))
+
+
+# Cada transformación recibe (fuente, parámetros, semilla) y devuelve (fuente, salida, referencia).
+def t_clean(src, p, seed):
+    return src, deepcopy(src), deepcopy(src)
+
+
+def t_drop(src, p, seed):
+    chosen = _pick(src, p["pct"], seed)
+    return src, [r for i, r in enumerate(src) if i not in chosen], deepcopy(src)
+
+
+def t_scale(src, p, seed):
+    out, chosen = deepcopy(src), _pick(src, p["pct"], seed)
+    for i in chosen:
+        out[i]["price"] = float(out[i]["price"]) / p.get("factor", 100)
+    return src, out, deepcopy(src)
+
+
+def t_duplicate_ids(src, p, seed):
+    out = deepcopy(src)
+    for i in range(p["n"]):
+        out[i]["id"] = out[-1 - i]["id"]
+    return src, out, deepcopy(src)
+
+
+def t_blank_field(src, p, seed):
+    out = deepcopy(src)
+    for i in _pick(src, p["pct"], seed):
+        out[i][p["field"]] = ""
+    return src, out, deepcopy(src)
+
+
+def t_unknown_ids(src, p, seed):
+    out = deepcopy(src)
+    for i in range(p["n"]):
+        out[i]["id"] = f"nuevo-{i}"
+    return src, out, deepcopy(src)
+
+
+def t_invalid_numbers(src, p, seed):
+    out = deepcopy(src)
+    for i in _pick(src, p["pct"], seed):
+        out[i]["price"] = "n/d"
+    return src, out, deepcopy(src)
+
+
+def t_legit_price_change(src, p, seed):
+    new = deepcopy(src)
+    for i in _pick(src, p["pct"], seed):
+        new[i]["price"] = float(new[i]["price"]) * p["factor"]
+    return new, deepcopy(new), deepcopy(src)
+
+
+def t_legit_add_remove(src, p, seed):
+    chosen = _pick(src, p["remove_pct"], seed)
+    new = [r for i, r in enumerate(src) if i not in chosen]
+    for i in range(p["add"]):
+        extra = deepcopy(src[i])
+        extra["id"] = f"alta-{i}"
+        new.append(extra)
+    return new, deepcopy(new), deepcopy(src)
+
+
+def t_source_error(src, p, seed):
+    """Error que ya viene en la fuente: fuente y salida coinciden, no hay contradicción visible."""
+    bad = deepcopy(src)
+    for i in _pick(src, p["pct"], seed):
+        bad[i]["price"] = float(bad[i]["price"]) / 100
+    return bad, deepcopy(bad), deepcopy(src)
+
+
+def t_plausible_shift(src, p, seed):
+    out = deepcopy(src)
+    for i in _pick(src, p["pct"], seed):
+        out[i]["price"] = round(float(out[i]["price"]) * p["factor"], 2)
+    return src, out, deepcopy(src)
+
+
+def t_empty_output(src, p, seed):
+    return src, [], deepcopy(src)
+
+
+def t_timestamps(src, p, seed):
+    out = deepcopy(src)
+    for row in out:
+        row["ts"] = p["value"]
+    return src, out, deepcopy(src)
+
+
+TRANSFORMS = {"clean": t_clean, "drop": t_drop, "scale": t_scale, "duplicate_ids": t_duplicate_ids,
+              "blank_field": t_blank_field, "unknown_ids": t_unknown_ids, "invalid_numbers": t_invalid_numbers,
+              "legit_price_change": t_legit_price_change, "legit_add_remove": t_legit_add_remove,
+              "source_error": t_source_error, "plausible_shift": t_plausible_shift,
+              "empty_output": t_empty_output, "timestamps": t_timestamps}
+
+
+def validate_catalog(data):
+    if not isinstance(data, dict) or data.get("version") != VERSION:
+        raise ValueError(f"Versión de catálogo no compatible (se espera {VERSION})")
+    seen = set()
+    for case in data.get("cases", []):
+        for key in ("id", "transform", "expect"):
+            if key not in case:
+                raise ValueError(f"Al caso le falta '{key}'")
+        if case["id"] in seen:
+            raise ValueError(f"Caso repetido: {case['id']}")
+        seen.add(case["id"])
+        if case["transform"] not in TRANSFORMS:
+            raise ValueError(f"Transformación desconocida: {case['transform']}")
+        expect = case["expect"]
+        if expect.get("decision") not in {"approve", "retain"} or expect.get("kind") not in KINDS:
+            raise ValueError(f"Expectativa inválida en {case['id']}")
+    return data["cases"]
+
+
+def run_case(case, source, policy=POLICY):
+    """Ejecuta un caso sobre copias; devuelve etiqueta, observación y veredicto."""
+    merged = {**policy, **case.get("policy", {})}
+    src, out, ref = TRANSFORMS[case["transform"]](deepcopy(source), case.get("params", {}), case.get("seed", 1))
+    result = evaluate(src, out, merged, reference=ref, now=NOW)
+    observed = {"decision": "retain" if result["status"] == "retained" else "approve",
+                "blocking": sorted({f["rule"] for f in result["findings"] if f["blocking"]}),
+                "signals": sorted({f["rule"] for f in result["findings"]})}
+    expect = case["expect"]
+    wanted = set(expect.get("rules", []))
+    if expect["decision"] == "retain":
+        if observed["decision"] == "approve":
+            verdict = "false_negative"
+        else:
+            verdict = "detected" if wanted <= set(observed["signals"]) else "detected_other_rule"
+    else:
+        verdict = "false_positive" if observed["decision"] == "retain" else (
+            "approved" if wanted <= set(observed["signals"]) else "approved_missing_signal")
+    return {"id": case["id"], "description": case.get("description", ""), "kind": expect["kind"],
+            "expected": {"decision": expect["decision"], "rules": sorted(wanted)},
+            "observed": observed, "verdict": verdict}
+
+
+def _rate(num, den):
+    return None if den == 0 else round(num / den, 4)
+
+
+def summarize(results):
+    """Matriz de confusión. Los puntos ciegos conocidos se cuentan aparte, no como fallo del control."""
+    tracked = [r for r in results if r["kind"] != "blind_spot"]
+    blind = [r for r in results if r["kind"] == "blind_spot"]
+    positives = [r for r in tracked if r["expected"]["decision"] == "retain"]
+    negatives = [r for r in tracked if r["expected"]["decision"] == "approve"]
+    tp = sum(r["verdict"].startswith("detected") for r in positives)
+    fp = sum(r["verdict"] == "false_positive" for r in negatives)
+    return {"cases": len(results), "errors_to_catch": len(positives), "caught": tp,
+            "missed": len(positives) - tp, "recall": _rate(tp, len(positives)),
+            "valid_changes": len(negatives), "wrongly_blocked": fp,
+            "false_positive_rate": _rate(fp, len(negatives)),
+            "wrong_rule": sum(r["verdict"] == "detected_other_rule" for r in positives),
+            "missing_signal": sum(r["verdict"] == "approved_missing_signal" for r in negatives),
+            "blind_spots": [{"id": r["id"], "caught": r["observed"]["decision"] == "retain"} for r in blind]}
+
+
+def run(path=CATALOG):
+    cases = validate_catalog(json.loads(Path(path).read_text(encoding="utf-8")))
+    source = load_source()
+    results = [run_case(case, source) for case in cases]
+    return results, summarize(results)
+
+
+def main(argv=None):
+    path = (argv or sys.argv[1:] or [CATALOG])[0]
+    results, summary = run(path)
+    for r in results:
+        print(f"{r['verdict']:<24} {r['kind']:<12} {r['id']:<28} esperado={r['expected']['decision']:<7} "
+              f"observado={r['observed']['decision']:<7} señales={','.join(r['observed']['signals']) or '-'}")
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    failed = summary["missed"] or summary["wrongly_blocked"] or summary["wrong_rule"] or summary["missing_signal"]
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

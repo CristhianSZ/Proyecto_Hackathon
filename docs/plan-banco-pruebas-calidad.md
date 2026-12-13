@@ -44,3 +44,15 @@ Agregar tantos casos como sean verificables y relevantes; no prometer cobertura 
 7. **Preparación AWS y presupuesto.** Revisar diferencias con lo desplegado; evaluar aislamiento por usuario, concurrencia, límites de entradas y operaciones. Estimar normal y pico: ejecuciones × casos × tamaño, duración/memoria Lambda, lecturas/escrituras S3 y DynamoDB, API, transferencia, Amplify/builds, logs y retención, posibles reintentos e investigaciones Bedrock/tokens si se activan. Comparar con saldo vigente y alertas; alertas no son corte inmediato. Verificar pruebas de integración y seguridad. Actualizar estimación con precios y supuestos vigentes; no desplegar antes de revisar presupuesto y acordar el paso. Commit: `docs: evaluar costos y despliegue del banco`.
 
 Las etapas son entregables locales y pueden dividirse en commits menores; no se da por completada una etapa solo por escribir su plan. Las pruebas existentes deben seguir pasando. El video y la documentación solo mostrarán como implementadas las capacidades efectivamente verificadas y precisarán si se ejecutaron localmente o en AWS.
+
+## Estado (13 de diciembre de 2026)
+
+Etapas 1 a 3 implementadas en local: formato de caso versionado (`data/bench_cases.json`, versión 1), generadores deterministas con semilla que trabajan sobre copias (`silencio/bench.py`) y matriz de detección. Se ejecuta con `python -m silencio.bench` (código de salida 1 si hay errores sin detectar, bloqueos incorrectos, regla distinta o señal ausente). No publica lotes, no usa IA y no toca AWS.
+
+Resultado con la política actual de la demo (23 casos sobre `data/autos.csv`):
+
+- Errores etiquetados: 13 de 13 detectados, todos con la regla esperada.
+- Cambios válidos (cambio de precio, altas, bajas, lote limpio, intensidad cero, fecha reciente): 8 de 8 aprobados; el cambio total de precio advierte con `median_change` sin bloquear.
+- Puntos ciegos documentados (no cuentan como fallo del control): pérdida del 5 % por debajo del umbral de cobertura y error que ya viene en la fuente. Ambos pasan.
+
+Estas etiquetas son verdad controlada de la simulación, no medición en producción. Quedan pendientes las etapas 4 a 7: claves estables y referencias no comparables, exportación/importación y vista en el panel, ampliación (unidad o moneda, categorías, esquema, errores combinados) y revisión de despliegue y presupuesto antes de subir nada a AWS.

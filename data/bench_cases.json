@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "cases": [
+    {"id": "limpio", "description": "Lote sin alteraciones", "transform": "clean", "expect": {"decision": "approve", "kind": "valid_change"}},
+    {"id": "perdida-15", "description": "Se pierde el 15 % de los registros (sobre el umbral)", "transform": "drop", "params": {"pct": 15}, "seed": 1, "expect": {"decision": "retain", "kind": "error", "rules": ["coverage"]}},
+    {"id": "perdida-100", "description": "Se pierden todos los registros", "transform": "drop", "params": {"pct": 100}, "expect": {"decision": "retain", "kind": "error", "rules": ["coverage"]}},
+    {"id": "perdida-0", "description": "Intensidad cero", "transform": "drop", "params": {"pct": 0}, "expect": {"decision": "approve", "kind": "valid_change"}},
+    {"id": "perdida-5-bajo-umbral", "description": "Se pierde el 5 %, por debajo del umbral de cobertura", "transform": "drop", "params": {"pct": 5}, "seed": 1, "expect": {"decision": "retain", "kind": "blind_spot", "rules": ["coverage"]}},
+    {"id": "salida-vacia", "description": "El lote llega vacío", "transform": "empty_output", "expect": {"decision": "retain", "kind": "error", "rules": ["coverage"]}},
+    {"id": "escala-30", "description": "El precio de 30 % de los registros se divide por 100", "transform": "scale", "params": {"pct": 30}, "seed": 1, "expect": {"decision": "retain", "kind": "error", "rules": ["source_mismatch"]}},
+    {"id": "escala-0", "description": "Cambio de escala con intensidad cero", "transform": "scale", "params": {"pct": 0}, "expect": {"decision": "approve", "kind": "valid_change"}},
+    {"id": "precio-plausible-3", "description": "Todos los precios salen un 3 % más altos que la fuente (plausible pero distinto)", "transform": "plausible_shift", "params": {"pct": 100, "factor": 1.03}, "expect": {"decision": "retain", "kind": "error", "rules": ["source_mismatch"]}},
+    {"id": "ids-duplicados", "description": "Cinco registros repiten el ID de otros", "transform": "duplicate_ids", "params": {"n": 5}, "expect": {"decision": "retain", "kind": "error", "rules": ["identifiers"]}},
+    {"id": "ids-ausentes-20", "description": "Al 20 % de los registros se les borra el ID", "transform": "blank_field", "params": {"pct": 20, "field": "id"}, "seed": 1, "expect": {"decision": "retain", "kind": "error", "rules": ["required_field"]}},
+    {"id": "ids-desconocidos", "description": "Cinco registros traen IDs que no existen en la fuente", "transform": "unknown_ids", "params": {"n": 5}, "expect": {"decision": "retain", "kind": "error", "rules": ["unknown_identifiers"]}},
+    {"id": "precio-vacio-20", "description": "El precio queda vacío en 20 % de la salida (campo opcional en la política)", "transform": "blank_field", "params": {"pct": 20, "field": "price"}, "seed": 1, "expect": {"decision": "retain", "kind": "error", "rules": ["source_mismatch"]}},
+    {"id": "numeros-invalidos", "description": "5 % de los precios pasan a texto no numérico", "transform": "invalid_numbers", "params": {"pct": 5}, "seed": 1, "expect": {"decision": "retain", "kind": "error", "rules": ["invalid_number"]}},
+    {"id": "cambio-valido-20", "description": "El precio sube 50 % en 20 % de los avisos, en fuente y salida", "transform": "legit_price_change", "params": {"pct": 20, "factor": 1.5}, "seed": 1, "expect": {"decision": "approve", "kind": "valid_change"}},
+    {"id": "cambio-valido-total", "description": "Todos los precios suben 50 % en fuente y salida: debe advertir sin bloquear", "transform": "legit_price_change", "params": {"pct": 100, "factor": 1.5}, "expect": {"decision": "approve", "kind": "valid_change", "rules": ["median_change"]}},
+    {"id": "altas-bajas-validas", "description": "Salen 5 % de avisos y entran 20 nuevos, en fuente y salida", "transform": "legit_add_remove", "params": {"remove_pct": 5, "add": 20}, "seed": 1, "expect": {"decision": "approve", "kind": "valid_change"}},
+    {"id": "bajas-validas-20", "description": "Salen 20 % de los avisos en fuente y salida", "transform": "legit_add_remove", "params": {"remove_pct": 20, "add": 0}, "seed": 1, "expect": {"decision": "approve", "kind": "valid_change"}},
+    {"id": "error-en-la-fuente", "description": "La fuente ya trae 30 % de precios divididos por 100; la salida los copia fielmente", "transform": "source_error", "params": {"pct": 30}, "seed": 1, "expect": {"decision": "retain", "kind": "blind_spot"}},
+    {"id": "fecha-reciente", "description": "Todas las filas con fecha de hace una hora", "transform": "timestamps", "params": {"value": "2026-12-12T11:00:00+00:00"}, "policy": {"timestamp_field": "ts", "max_age_hours": 24}, "expect": {"decision": "approve", "kind": "valid_change"}},
+    {"id": "fecha-antigua", "description": "Toda la fecha tiene 11 días de antigüedad", "transform": "timestamps", "params": {"value": "2026-12-01T12:00:00+00:00"}, "policy": {"timestamp_field": "ts", "max_age_hours": 24}, "expect": {"decision": "retain", "kind": "error", "rules": ["freshness"]}},
+    {"id": "fecha-futura", "description": "Fecha posterior al momento de la evaluación", "transform": "timestamps", "params": {"value": "2027-01-01T00:00:00+00:00"}, "policy": {"timestamp_field": "ts", "max_age_hours": 24}, "expect": {"decision": "retain", "kind": "error", "rules": ["freshness"]}},
+    {"id": "fecha-ausente", "description": "Ninguna fila trae fecha", "transform": "timestamps", "params": {"value": ""}, "policy": {"timestamp_field": "ts", "max_age_hours": 24}, "expect": {"decision": "retain", "kind": "error", "rules": ["freshness"]}}
+  ]
+}
