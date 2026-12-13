@@ -22,6 +22,16 @@ class DemoServiceTests(unittest.TestCase):
         self.assertEqual(failed["contract_version"], "1")
         self.assertTrue(failed["created_at"])
         self.assertIn("dashboard de precios", failed["affected_products"])
+        corrected = self.service.run("clean", 0)
+        self.assertEqual(corrected["status"], "approved")
+        self.assertEqual(self.service.published()["run_id"], corrected["run_id"])
+        self.assertEqual(self.service.get(failed["run_id"])["status"], "retained")
+
+    def test_legitimate_change_preserves_historical_reference(self):
+        result = self.service.run("legitimate_change", 100)
+        self.assertEqual(result["status"], "approved")
+        self.assertAlmostEqual(result["comparison"]["median_percent"], 50)
+        self.assertEqual(self.service.overview()["baseline"], result["baseline"])
 
     def test_retry_keeps_same_run_and_rejects_changed_request(self):
         first = self.service.run("missing", 50, "test-retry")

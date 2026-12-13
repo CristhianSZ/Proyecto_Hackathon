@@ -6,6 +6,7 @@ let pollTimer = null;
 let pollingUntil = 0;
 const number = (value) => value == null ? '—' : new Intl.NumberFormat('es-AR', {maximumFractionDigits: 0}).format(value);
 const labels = {coverage:'Cobertura insuficiente', identifiers:'Identificadores incompletos o duplicados', source_identifiers:'Identificadores inválidos en la fuente', unknown_identifiers:'Registros ausentes de la fuente', freshness:'Datos desactualizados o sin fecha válida', required_field:'Campo obligatorio incompleto', invalid_number:'Valor numérico inválido', source_mismatch:'Contradicción con la fuente', median_change:'Cambio en la mediana', source_empty:'Fuente vacía'};
+const nextSteps = {coverage:'Revisá la extracción y los filtros aplicados antes de volver a evaluar.', source_mismatch:'Compará los valores procesados con los conservados de la fuente.', median_change:'Contrastá el cambio con la fuente y el contexto antes de concluir que hay un error.', identifiers:'Revisá identificadores faltantes y duplicados.', freshness:'Comprobá la fecha de captura y la expectativa de actualización.'};
 
 const CFG = window.CONFIG || {};
 let token = null;
@@ -95,7 +96,7 @@ function render(result) {
     const context = result.scenario === 'legitimate_change' ? ' Simulación: el cambio está presente en la fuente y en la salida; una señal estadística no demuestra un error.' : '';
     $('decision-summary').textContent = counts + missingText + medianText + context;
   }
-  $('decision-publication').textContent = overview.published ? `Último lote aprobado disponible: mediana ${number(overview.published.metrics.median)}. Verificá su procedencia antes de usarlo.` : 'No hay un lote aprobado disponible para comparar.';
+  $('decision-publication').textContent = overview.published ? `Último lote aprobado ${CFG.apiBase ? 'entre las ejecuciones recientes consultadas' : 'disponible'}: mediana ${number(overview.published.metrics.median)}. Verificá su procedencia antes de usarlo.` : `No hay un lote aprobado ${CFG.apiBase ? 'entre las ejecuciones recientes consultadas' : 'disponible'} para comparar.`;
   $('status').textContent = result ? (result.status === 'retained' ? 'Lote retenido' : 'Lote aprobado') : 'Esperando ejecución';
   $('status').className = `badge ${result?.status || 'neutral'}`;
   $('investigate').disabled = !result || !result.findings.length;
@@ -112,6 +113,7 @@ function render(result) {
     const title = document.createElement('strong'); title.textContent = `${labels[finding.rule] || finding.rule} · ${finding.blocking ? 'bloqueante' : 'señal'}`;
     const detail = document.createElement('div'); detail.textContent = `Observado: ${JSON.stringify(finding.observed)} · Referencia o umbral: ${JSON.stringify(finding.expected)}`;
     item.append(title,detail);
+    const advice = document.createElement('div'); advice.textContent = `Próximo paso sugerido: ${nextSteps[finding.rule] || 'Revisá la evidencia y la configuración del control antes de decidir.'}`; item.appendChild(advice);
     if (finding.examples.length) {const examples=document.createElement('div'); examples.textContent=`Ejemplos: ${JSON.stringify(finding.examples.slice(0,3))}`; item.appendChild(examples);}
     box.appendChild(item);
   }
