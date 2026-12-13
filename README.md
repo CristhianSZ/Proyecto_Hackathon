@@ -6,10 +6,45 @@ Proyecto del hackathon de Código Facilito, reto «Productividad laboral».
 
 ## Cómo evaluarlo en unos minutos
 
-1. Abre el panel desplegado en AWS: <https://main.d2czy28tdv2sn5.amplifyapp.com> y pulsa «Entrar con Cognito». Las credenciales de juez se entregan por el canal de la organización; no están en este repositorio.
+1. Abre el panel desplegado en AWS: <https://main.d2czy28tdv2sn5.amplifyapp.com>, pulsa «Entrar con Cognito» y, si no tienes cuenta, «Create an account» (la pantalla de Cognito está en inglés; la cuenta queda confirmada al instante, sin correo, con una contraseña de al menos 12 caracteres).
 2. Elige «Pérdida de registros» al 60 % y pulsa «Ejecutar experimento»: el lote queda retenido y el panel muestra qué control lo detuvo y con qué valores.
 3. Pulsa «Investigar con IA»: un agente de Amazon Bedrock consulta la evidencia con una herramienta y propone hipótesis (no confirmadas) y próximos pasos. Las cifras vienen del motor, no del modelo.
 4. En «Banco de pruebas» pulsa «Ejecutar banco»: 45 casos reproducibles. Hoy detecta 25 de 25 errores etiquetados, no bloquea ninguno de los 12 cambios válidos y muestra 8 puntos ciegos conocidos con la razón de cada uno.
+
+## Problema e impacto
+
+Un pipeline puede terminar «con éxito» y publicar números equivocados: la extracción trae el 40 % de los registros, una conversión divide un precio por 100, una columna cambia de nombre. Nadie recibe un error, así que el dato incorrecto llega al informe y se descubre tarde, cuando alguien ya decidió con él. SILENCIO CERO nació de un pipeline real de extracción y carga de avisos de autos (scraper, Prefect y Airflow) del proyecto de estudio, donde esta situación es posible.
+
+**Para quién es**
+- **Equipos de datos pequeños y medianos** sin una plataforma de observabilidad: una herramienta serverless, sin servidores que mantener y con costo por uso.
+- **Quien recibe cargas de terceros** (proveedores, scrapers, exportaciones): compara cada carga con su fuente antes de publicarla.
+- **Formación en ingeniería de datos**: el banco de pruebas enseña qué error atrapa cada control y cuáles no.
+
+**Qué cambia en la práctica**
+- El lote sospechoso se **retiene** y se conserva el último publicado, en lugar de contaminar la salida.
+- La **evidencia** queda guardada: qué control saltó, con qué valores y qué registros.
+- En unos 15 a 25 segundos hay un informe con hechos calculados, hipótesis no confirmadas y comprobaciones concretas, en vez de investigar a mano.
+- Se puede integrar en un pipeline: `python -m silencio` devuelve 0 si aprueba y 1 si retiene.
+
+No se midió el ahorro de tiempo con personas ni se ha usado con datos de producción: el impacto descrito es el que permite el diseño y lo que muestra la demostración.
+
+## Frente a otras alternativas
+
+Existen herramientas maduras de calidad de datos, como Great Expectations y Soda (bibliotecas donde el equipo escribe reglas que se ejecutan dentro del pipeline), y AWS Glue Data Quality o Deequ (reglas sobre grandes volúmenes con Glue o Spark). Este proyecto no las reemplaza ni se comparó su rendimiento con ellas; propone un enfoque distinto para lotes pequeños y medianos.
+
+| | SILENCIO CERO | Bibliotecas de reglas | Servicios para grandes volúmenes |
+| --- | --- | --- | --- |
+| Qué hace por sí solo | Compara el lote con su fuente y la referencia, **retiene la publicación**, guarda la evidencia y **explica con IA** | Ejecuta las reglas que el equipo escribe; qué hacer con el resultado depende del pipeline | Ejecuta conjuntos de reglas sobre tablas grandes |
+| Infraestructura | Serverless, sin costo fijo | Un entorno donde ejecutar el código | Trabajos de Glue o clústeres de Spark |
+| Escala hoy | Hasta 5.000 filas y 5 MB por lote | Depende del motor que las ejecute | Millones de filas |
+| Medición de sus propios controles | Banco de 45 casos con **puntos ciegos publicados** | No incluido | No incluido |
+
+**Datos medidos de este proyecto**
+- Una ejecución del banco de 45 casos tarda unos 4,5 s en una Lambda de 512 MB: del orden de 0,00004 USD con la tarifa publicada de Lambda.
+- Una investigación usa unos 2.400 tokens de entrada y 430 de salida: del orden de medio centavo de dólar con las tarifas de referencia del modelo (a verificar).
+- La estimación mensual y su método están en [docs/banco-pruebas-despliegue-presupuesto.md](docs/banco-pruebas-despliegue-presupuesto.md) y [docs/diseno-asincrono-y-presupuesto.md](docs/diseno-asincrono-y-presupuesto.md).
+
+Para volúmenes grandes, las herramientas de la última columna son la opción adecuada; el límite de 5.000 filas es de esta versión, no del enfoque.
 
 ## Qué incluye
 
@@ -40,6 +75,22 @@ Proyecto del hackathon de Código Facilito, reto «Productividad laboral».
 | `demo-video/` | Herramientas para regenerar el video de la demostración |
 
 **Pruebas:** `python -m unittest discover -s tests` (algunas requieren Windows y Node.js y se omiten si no están).
+
+## Arquitectura y documentación
+
+La arquitectura resumida está en «Versión en AWS», más abajo. Los demás diagramas (arquitectura por capas, casos de uso, evaluación de un lote, investigación asíncrona, registro con PKCE, banco de pruebas, límites y despliegue) están en [docs/arquitectura-y-flujos.md](docs/arquitectura-y-flujos.md).
+
+| Documento | Contenido |
+| --- | --- |
+| [docs/guia-de-uso.md](docs/guia-de-uso.md) | Cómo usar el panel, qué significa cada resultado y problemas frecuentes |
+| [docs/arquitectura-y-flujos.md](docs/arquitectura-y-flujos.md) | Diagramas de arquitectura y de cada flujo, y datos almacenados |
+| [docs/referencia-api.md](docs/referencia-api.md) | Rutas, formatos, códigos de estado y límites |
+| [docs/estado-del-proyecto.md](docs/estado-del-proyecto.md) | Qué está hecho, con qué evidencia, y qué falta |
+| [docs/validacion-seguridad-y-concurrencia.md](docs/validacion-seguridad-y-concurrencia.md) | Revisión de seguridad, riesgos y prueba de dos jueces |
+| [docs/operacion-y-alertas.md](docs/operacion-y-alertas.md) | Diagnóstico, comprobación de la preview, alarmas y login con PKCE |
+| [docs/plan-banco-pruebas-calidad.md](docs/plan-banco-pruebas-calidad.md) | Diseño y resultados del banco de pruebas |
+| [docs/banco-pruebas-despliegue-presupuesto.md](docs/banco-pruebas-despliegue-presupuesto.md) | Costos medidos y presupuesto |
+| [docs/retiro-recursos.md](docs/retiro-recursos.md) | Cómo borrar todo lo desplegado |
 
 ## Versión en AWS (región us-east-2)
 

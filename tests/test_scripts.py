@@ -32,7 +32,7 @@ echo Could not connect to the endpoint URL: "http://localhost:4566/" 1>&2
 exit /b 255
 :sts
 if "%FAKE_MODE%"=="wrongaccount" goto wrong
-echo {"UserId":"AIDASECRETUSER","Account":"492715478720","Arn":"arn:aws:iam::492715478720:user/x"}
+echo {"UserId":"AIDASECRETUSER","Account":"123456789012","Arn":"arn:aws:iam::123456789012:user/x"}
 exit /b 0
 :wrong
 echo {"UserId":"AIDASECRETUSER","Account":"111111118888","Arn":"arn:aws:iam::111111118888:user/x"}
@@ -73,15 +73,15 @@ class DoctorTests(unittest.TestCase):
         cls.dir.cleanup()
 
     def run_doctor(self, mode, *extra, env=None):
-        return powershell("doctor.ps1", "-Aws", str(self.aws), "-ExpectedAccount", "492715478720", "-ExpectedRegion", "us-east-2",
+        return powershell("doctor.ps1", "-Aws", str(self.aws), "-ExpectedAccount", "123456789012", "-ExpectedRegion", "us-east-2",
                           *extra, env={"FAKE_MODE": mode, "AWS_REGION": "", "AWS_DEFAULT_REGION": "", **(env or {})})
 
     def test_ok_without_secrets(self):
         r = self.run_doctor("ok", "-Resources")
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertIn("cuenta terminada en 8720", r.stdout)
+        self.assertIn("cuenta terminada en 9012", r.stdout)
         self.assertNotIn("AIDASECRETUSER", r.stdout + r.stderr)
-        self.assertNotIn("492715478720", r.stdout)
+        self.assertNotIn("123456789012", r.stdout)
 
     def test_expired_session_is_reported_as_session(self):
         r = self.run_doctor("expired", "-Resources")

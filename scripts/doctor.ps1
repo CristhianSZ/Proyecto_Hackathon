@@ -5,7 +5,7 @@
   No imprime secretos ni inicia sesion salvo que se pida con -Login. La inspeccion de recursos
   (-Resources) es solo lectura. Devuelve 0 si todo esta bien y 1 si hay algun fallo.
 .EXAMPLE
-  .\scripts\doctor.ps1 -ExpectedAccount 492715478720 -ExpectedRegion us-east-2 -Resources
+  .\scripts\doctor.ps1 -ExpectedAccount 123456789012 -ExpectedRegion us-east-2 -Resources
 #>
 param(
     [string]$ExpectedAccount,

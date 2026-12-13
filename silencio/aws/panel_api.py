@@ -24,8 +24,13 @@ def inv_id(run_id):
     return str(uuid.uuid5(_NS, run_id))
 
 
-def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=20, bench_limit=20):
+def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=20, bench_limit=20,
+               global_run_limit=1000, global_job_limit=200, global_bench_limit=300):
     """io: get(key)->dict|None, put(key, dict), recent(prefix, n)->[keys]."""
+    def quota(owner, name, per_user, overall):
+        """Tope diario por usuario y tope global: el registro abierto no multiplica el gasto."""
+        return store.take_quota(owner, name, clock(), per_user) and store.take_quota("GLOBAL", name, clock(), overall)
+
     def run_key(owner, run_id):
         return f"runs/{owner}/{str(uuid.UUID(run_id))}.json"
 
@@ -74,7 +79,7 @@ def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=
             if method == "GET" and parts[1:] == ["bench", "catalog"]:
                 return _reply(200, bench.export_catalog())
             if method == "POST" and parts[1:] == ["bench"]:
-                if not store.take_quota(owner, "bench", clock(), bench_limit):
+                if not quota(owner, "bench", bench_limit, global_bench_limit):
                     return _reply(429, {"error": "Alcanzaste el límite diario del banco de pruebas"})
                 cases, sample = (bench.import_catalog(body["catalog"]) if "catalog" in body else
                                  (bench.validate_catalog(json.loads(bench.CATALOG.read_text(encoding="utf-8"))), None))
@@ -86,7 +91,7 @@ def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=
                 return _reply(200, outcome)
             if method == "POST" and parts[1:] == ["runs"]:
                 scenario, percent = body.get("scenario", "clean"), int(body.get("percent", 0))
-                if not store.take_quota(owner, "runs", clock(), run_limit):
+                if not quota(owner, "runs", run_limit, global_run_limit):
                     return _reply(429, {"error": "Alcanzaste el límite diario de experimentos"})
                 source, candidate, reference = simulate(SOURCE, scenario, percent)
                 result = evaluate(source, candidate, POLICY, reference=reference)
@@ -113,7 +118,7 @@ def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=
                     return _reply(404, {"error": "Ejecución no encontrada"})
                 if not run.get("findings"):
                     raise ValueError("La ejecución no tiene hallazgos")
-                if not store.get(owner, inv_id(run_id)) and not store.take_quota(owner, "jobs", clock(), job_limit):
+                if not store.get(owner, inv_id(run_id)) and not quota(owner, "jobs", job_limit, global_job_limit):
                     return _reply(429, {"error": "Alcanzaste el límite diario de investigaciones"})
                 item = store.create(owner, inv_id(run_id), run_id, clock())
                 if item["status"] == "pending":

@@ -82,6 +82,11 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(call("ana", {})["statusCode"], 429)
         self.assertEqual(json.loads(panel(ev("GET", "/api/bench/catalog"))["body"])["version"], 1)
 
+    def test_global_cap_protects_against_many_new_accounts(self):
+        panel = make_panel(self.store, self.io, lambda o, i: None, lambda o, i, k: {}, lambda: 100, run_limit=50, global_run_limit=2)
+        post = lambda owner: panel(ev("POST", "/api/runs", owner, {"scenario": "missing", "percent": 60}))["statusCode"]
+        self.assertEqual([post("a"), post("b"), post("c")], [201, 201, 429])
+
     def test_resolution_requires_retained(self):
         _, run = self.call("POST", "/api/runs", body={"scenario": "missing", "percent": 60})
         code, out = self.call("POST", f"/api/resolve/{run['run_id']}", body={"note": " revisado "})

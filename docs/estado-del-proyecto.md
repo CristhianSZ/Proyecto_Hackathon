@@ -8,7 +8,7 @@
 | Retención y último publicado | Por usuario, en S3 | `tests/test_aws_panel.py`, prueba de dos jueces |
 | Investigación con IA | Asíncrona, con reintento manual; Claude Haiku 4.5 con respaldo Nova Lite; hechos calculados por el motor | Probada de punta a punta en AWS |
 | Banco de pruebas | 45 casos, local y en AWS, con explicación de cada punto ciego | `tests/test_bench.py`; [plan-banco-pruebas-calidad.md](plan-banco-pruebas-calidad.md) |
-| Acceso | Login administrado de Cognito con PKCE; JWT en la API; aislamiento por usuario | Pruebas de PKCE; [validacion-seguridad-y-concurrencia.md](validacion-seguridad-y-concurrencia.md) |
+| Acceso | Login administrado de Cognito con PKCE y **registro abierto** (cuenta confirmada al instante, cerrable con `AllowSignUp=false`); JWT en la API; aislamiento por usuario; topes diarios por usuario y globales | Pruebas de PKCE; [validacion-seguridad-y-concurrencia.md](validacion-seguridad-y-concurrencia.md) |
 | Límites de consumo | 5 peticiones por segundo y cupos diarios por usuario | Pruebas con almacén simulado y comprobación en AWS |
 | Infraestructura como código | `infra/storage.json`, `skeleton.yaml`, `alarms.yaml`; `cfn-lint` sin hallazgos | [operacion-y-alertas.md](operacion-y-alertas.md) |
 | Operación | Diagnóstico de AWS, comprobación de la preview, alarmas de CloudWatch | `tests/test_scripts.py`; señal de alarma probada |
@@ -18,7 +18,7 @@ El panel se publica en Amplify por carga manual de un zip y el código de la Lam
 
 ## No implementado o pendiente
 
-- Autenticación multifactor y recuperación de contraseña por correo.
+- Autenticación multifactor, verificación de correo y recuperación de contraseña (el registro abierto no pide correo).
 - Destinatario de las alarmas: existen y cambian de estado, pero ningún correo está suscrito.
 - Recuperación automática de investigaciones interrumpidas (hoy solo reintento manual).
 - Roles juez y administrador.

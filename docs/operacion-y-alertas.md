@@ -51,6 +51,6 @@ Cómo funciona: se guardan en `sessionStorage` un verificador y un `state` aleat
 - Cognito no rechaza una petición de autorización sin PKCE en un cliente público; el panel siempre la envía. La protección efectiva contra el robo del código es el verificador que solo conoce el navegador.
 - El token se guarda en `sessionStorage` (como antes); un fallo de scripting entre sitios (XSS) podría leerlo. El panel construye el contenido con `textContent`.
 - El panel solo lee la caducidad del token; la firma la verifica la API.
-- Los usuarios se crean a mano (`AdminCreateUserOnly`); no hay registro ni recuperación de contraseña por correo hasta configurar el envío de correo de Cognito.
+- El registro está abierto y confirma las cuentas al instante, sin correo (`AllowSignUp`); no hay recuperación de contraseña. Para volver a cuentas solo del administrador, desplegar con `AllowSignUp=false`.
 
 **Respaldo y siguiente paso:** el formulario propio (`USER_PASSWORD_AUTH`) sigue activo. Para volver atrás basta publicar un `config.js` sin `domain`. Tras confirmar el login administrado con una cuenta real, conviene quitar `ALLOW_USER_PASSWORD_AUTH` del cliente (`infra/skeleton.yaml`) y retirar el formulario, y reemplazar la cuenta `juez-demo` por cuentas de juez nuevas.

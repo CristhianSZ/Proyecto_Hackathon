@@ -5,13 +5,53 @@ Parameters:
   StateTable: {Type: String}
   CodeKey: {Type: String}
   AppUrl: {Type: String, Default: "https://main.d2czy28tdv2sn5.amplifyapp.com", Description: "URL del panel (sin barra final); es el unico retorno permitido tras el login"}
+  AllowSignUp:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: "true abre el registro en la pantalla de login (cuenta confirmada al instante, sin correo); false deja solo cuentas creadas por el administrador"
+Conditions:
+  SignUpOpen: !Equals [!Ref AllowSignUp, "true"]
 Resources:
   UserPool:
     Type: AWS::Cognito::UserPool
     Properties:
       UserPoolName: silencio-cero-skeleton
-      AdminCreateUserConfig: {AllowAdminCreateUserOnly: true}
+      AdminCreateUserConfig: {AllowAdminCreateUserOnly: !If [SignUpOpen, false, true]}
+      LambdaConfig:
+        PreSignUp: !If [SignUpOpen, !GetAtt PreSignUpFn.Arn, !Ref "AWS::NoValue"]
       Policies: {PasswordPolicy: {MinimumLength: 12}}
+  # Confirma al instante a quien se registra (sin correo): pensado para que los jueces entren sin cuentas previas.
+  PreSignUpRole:
+    Type: AWS::IAM::Role
+    Condition: SignUpOpen
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: "sts:AssumeRole"}]
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole]
+  PreSignUpFn:
+    Type: AWS::Lambda::Function
+    Condition: SignUpOpen
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt PreSignUpRole.Arn
+      Timeout: 5
+      MemorySize: 128
+      Code:
+        ZipFile: |
+          def handler(event, context):
+              event["response"]["autoConfirmUser"] = True
+              return event
+  PreSignUpPermission:
+    Type: AWS::Lambda::Permission
+    Condition: SignUpOpen
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref PreSignUpFn
+      Principal: cognito-idp.amazonaws.com
+      SourceArn: !GetAtt UserPool.Arn
   UserPoolClient:
     Type: AWS::Cognito::UserPoolClient
     Properties:
