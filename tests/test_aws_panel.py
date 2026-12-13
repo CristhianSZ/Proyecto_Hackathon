@@ -59,6 +59,16 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/runs", body={"scenario": "x", "percent": 1})[0], 400)
         self.assertEqual(self.call("GET", "/api/runs/zzz")[0], 400)
 
+    def test_daily_quota_limits_runs_and_jobs(self):
+        panel = make_panel(self.store, self.io, lambda o, i: None, lambda o, i, k: {}, lambda: 100, run_limit=2, job_limit=1)
+        run = lambda: json.loads(panel(ev("POST", "/api/runs", body={"scenario": "missing", "percent": 60}))["body"])
+        first, second = run(), run()
+        self.assertEqual(panel(ev("POST", "/api/runs", body={"scenario": "clean", "percent": 0}))["statusCode"], 429)
+        post = lambda r: panel(ev("POST", "/api/jobs", body={"run_id": r["run_id"]}))["statusCode"]
+        self.assertEqual(post(first), 202)
+        self.assertEqual(post(first), 202)  # repetir la misma investigación no consume cupo
+        self.assertEqual(post(second), 429)
+
     def test_resolution_requires_retained(self):
         _, run = self.call("POST", "/api/runs", body={"scenario": "missing", "percent": 60})
         code, out = self.call("POST", f"/api/resolve/{run['run_id']}", body={"note": " revisado "})

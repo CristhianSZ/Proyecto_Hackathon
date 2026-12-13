@@ -74,7 +74,11 @@ Resources:
         AllowHeaders: [authorization, content-type]
   Stage:
     Type: AWS::ApiGatewayV2::Stage
-    Properties: {ApiId: !Ref Api, StageName: $default, AutoDeploy: true}
+    Properties:
+      ApiId: !Ref Api
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings: {ThrottlingRateLimit: 5, ThrottlingBurstLimit: 10}
   Auth:
     Type: AWS::ApiGatewayV2::Authorizer
     Properties:

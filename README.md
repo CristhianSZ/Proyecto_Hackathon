@@ -2,7 +2,28 @@
 
 Herramienta para investigar errores silenciosos en conjuntos de datos y evitar la publicación de lotes sospechosos. El primer caso de demostración utiliza avisos de autos usados.
 
-El desarrollo inicial se realiza localmente. El despliegue en AWS queda pendiente del presupuesto. Los datos de ejemplo serán identificados como sintéticos o procedentes del proyecto de estudio.
+Los datos de ejemplo proceden del proyecto de estudio de autos (ver más abajo). Se puede ejecutar en local o en AWS.
+
+## Versión en AWS (región us-east-2)
+
+```mermaid
+flowchart LR
+  U[Usuario] --> W[Panel en Amplify]
+  W -->|login| C[Cognito]
+  W -->|JWT| A[API Gateway]
+  A --> L[Lambda silencio-cero-api]
+  L --> S[(S3: ejecuciones e informes)]
+  L --> D[(DynamoDB: estados y cupos)]
+  L --> B[Bedrock: investigación con herramienta]
+```
+
+- **Panel:** `https://main.d2czy28tdv2sn5.amplifyapp.com` (acceso con cuenta de Cognito; las credenciales de demo se entregan fuera de Git).
+- **Infraestructura:** `infra/storage.json` (S3 y DynamoDB) e `infra/skeleton.yaml` (Cognito, API HTTP con autorizador JWT, Lambda y permisos mínimos). Parámetros: nombre del bucket, de la tabla y clave del zip de código.
+- **Flujo:** `POST /api/runs` evalúa el lote en la Lambda y lo guarda en S3. `POST /api/jobs` crea una investigación idempotente; una segunda invocación asíncrona consulta Bedrock, guarda el informe en S3 y actualiza el estado con escrituras condicionales. Si el modelo principal falla, usa uno de respaldo.
+- **Límites:** 5 peticiones por segundo, 50 experimentos y 20 investigaciones por usuario y día, tres pasos de herramienta por investigación y un reintento manual.
+- **Seguridad:** el navegador no recibe credenciales AWS; cada usuario solo ve sus ejecuciones; el bucket es privado y exige TLS.
+- **Límites conocidos:** los controles detectan señales conocidas y no garantizan ausencia de errores; las hipótesis de la IA no están confirmadas; la API acepta solo `application/json`.
+- **Retiro de recursos:** ver [docs/retiro-recursos.md](docs/retiro-recursos.md). **Guion del video:** [docs/guion-video.md](docs/guion-video.md).
 
 ## Ejecutar el laboratorio local
 

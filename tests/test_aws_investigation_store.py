@@ -25,9 +25,15 @@ class FakeTable:
             raise ConditionalFailure()
         self.items[key] = deepcopy(Item)
 
-    def update_item(self, Key, UpdateExpression, ConditionExpression, ExpressionAttributeNames, ExpressionAttributeValues, ReturnValues):
+    def update_item(self, Key, UpdateExpression, ConditionExpression, ExpressionAttributeNames=None, ExpressionAttributeValues=None, ReturnValues=None):
         item = self.items.get((Key["pk"], Key["sk"]))
         v = ExpressionAttributeValues
+        if UpdateExpression.startswith("ADD used"):
+            used = (item or {}).get("used", 0)
+            if used >= v[":limit"]:
+                raise ConditionalFailure()
+            self.items[(Key["pk"], Key["sk"])] = {"used": used + 1}
+            return {}
         if "lease_token = :token, lease_until" in UpdateExpression:
             if not item or item["status"] != "pending":
                 raise ConditionalFailure()

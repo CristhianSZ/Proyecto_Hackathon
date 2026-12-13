@@ -23,7 +23,7 @@ def inv_id(run_id):
     return str(uuid.uuid5(_NS, run_id))
 
 
-def make_panel(store, io, dispatch, load_report, clock):
+def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=20):
     """io: get(key)->dict|None, put(key, dict), recent(prefix, n)->[keys]."""
     def run_key(owner, run_id):
         return f"runs/{owner}/{str(uuid.UUID(run_id))}.json"
@@ -68,6 +68,8 @@ def make_panel(store, io, dispatch, load_report, clock):
                                     "runs": [{"run_id": r["run_id"], "status": r["status"], "created": r.get("created_at")} for r in runs]})
             if method == "POST" and parts[1:] == ["runs"]:
                 scenario, percent = body.get("scenario", "clean"), int(body.get("percent", 0))
+                if not store.take_quota(owner, "runs", clock(), run_limit):
+                    return _reply(429, {"error": "Alcanzaste el límite diario de experimentos"})
                 result = evaluate(SOURCE, inject(SOURCE, scenario, percent), POLICY)
                 run_id = str(uuid.uuid4())
                 result.update({"run_id": run_id, "dataset_id": "autos-demo", "scenario": scenario, "percent": percent,
@@ -90,6 +92,8 @@ def make_panel(store, io, dispatch, load_report, clock):
                     return _reply(404, {"error": "Ejecución no encontrada"})
                 if not run.get("findings"):
                     raise ValueError("La ejecución no tiene hallazgos")
+                if not store.get(owner, inv_id(run_id)) and not store.take_quota(owner, "jobs", clock(), job_limit):
+                    return _reply(429, {"error": "Alcanzaste el límite diario de investigaciones"})
                 item = store.create(owner, inv_id(run_id), run_id, clock())
                 if item["status"] == "pending":
                     dispatch(owner, inv_id(run_id))

@@ -6,6 +6,7 @@ no de la solicitud del navegador. No implementa la invocación de Lambda.
 
 import hashlib
 import uuid
+from datetime import datetime, timezone
 
 
 def _key(owner, investigation_id):
@@ -40,6 +41,22 @@ class InvestigationStore:
             if not existing or existing.get("run_id") != run_id:
                 raise ValueError("El identificador ya pertenece a otra ejecución") from exc
             return existing
+
+    def take_quota(self, owner, name, now, limit):
+        """Cuenta atómica por usuario y día UTC; devuelve False si ya se alcanzó el límite."""
+        day = datetime.fromtimestamp(int(now), timezone.utc).strftime("%Y-%m-%d")
+        key = {"pk": "USER#" + hashlib.sha256(owner.encode("utf-8")).hexdigest(), "sk": f"QUOTA#{name}#{day}"}
+        try:
+            self.table.update_item(
+                Key=key, UpdateExpression="ADD used :one SET expires_at = :exp",
+                ConditionExpression="attribute_not_exists(used) OR used < :limit",
+                ExpressionAttributeValues={":one": 1, ":limit": limit, ":exp": int(now) + 172800},
+                ReturnValues="NONE")
+            return True
+        except Exception as exc:
+            if getattr(exc, "response", {}).get("Error", {}).get("Code") != "ConditionalCheckFailedException":
+                raise
+            return False
 
     def claim(self, owner, investigation_id, token, now, lease_seconds):
         if not isinstance(token, str) or not token or len(token) > 128 or not 1 <= lease_seconds <= 3600:
