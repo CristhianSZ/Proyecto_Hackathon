@@ -58,6 +58,13 @@ class WebTests(unittest.TestCase):
                 base = f"http://127.0.0.1:{server.server_port}"
                 with urlopen(base + "/") as response:
                     self.assertIn("SILENCIO CERO", response.read().decode())
+                with self.assertRaises(HTTPError) as missing:
+                    urlopen(base + "/ruta-inexistente")
+                self.assertEqual(missing.exception.code, 404)
+                self.assertIn("Volver al inicio", missing.exception.read().decode())
+                with self.assertRaises(HTTPError) as missing_api:
+                    urlopen(base + "/api/inexistente")
+                self.assertEqual(json.load(missing_api.exception)["error"], "No encontrado")
                 request = Request(base + "/api/runs", data=json.dumps({"scenario": "missing", "percent": 50}).encode(),
                                   headers={"Content-Type": "application/json"}, method="POST")
                 with urlopen(request) as response:

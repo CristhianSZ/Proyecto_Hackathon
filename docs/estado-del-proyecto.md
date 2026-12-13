@@ -19,6 +19,7 @@ El panel se publica en Amplify por carga manual de un zip y el código de la Lam
 ## No implementado o pendiente
 
 - Autenticación multifactor, verificación de correo y recuperación de contraseña (el registro abierto no pide correo).
+- La recuperación de Cognito está configurada por correo o teléfono verificado, pero el registro actual no exige esos datos ni activa su verificación automática. El enlace de recuperación no garantiza que las cuentas puedan recibir un código; debe incorporarse un flujo de verificación y contemplar las cuentas existentes.
 - Destinatario de las alarmas: existen y cambian de estado, pero ningún correo está suscrito.
 - Recuperación automática de investigaciones interrumpidas (hoy solo reintento manual).
 - Roles juez y administrador.
@@ -26,6 +27,8 @@ El panel se publica en Amplify por carga manual de un zip y el código de la Lam
 - Revisión con una herramienta de seguridad específica; quitar `ALLOW_USER_PASSWORD_AUTH` y el formulario de respaldo.
 - Adaptador de Airflow (el comando `python -m silencio` puede invocarse desde una tarea).
 - Carga de archivos propios desde el panel: descartada por ahora, porque los controles necesitan un contrato por conjunto de datos.
+
+La interfaz informa problemas de conexión y conserva los resultados anteriores identificándolos cuando falla un experimento. La página 404 personalizada está disponible en local; su comportamiento en el alojamiento debe verificarse tras publicar.
 
 ## Límites de los resultados
 
