@@ -52,9 +52,14 @@ Resources:
             Statement:
               - Effect: Allow
                 Action: [s3:GetObject, s3:PutObject]
-                Resource: !Sub arn:aws:s3:::${DataBucket}/*
+                # Solo las carpetas de datos; la carpeta code/ (el zip de la propia Lambda) queda fuera.
+                Resource:
+                  - !Sub arn:aws:s3:::${DataBucket}/runs/*
+                  - !Sub arn:aws:s3:::${DataBucket}/investigations/*
+                  - !Sub arn:aws:s3:::${DataBucket}/bench/*
               - Effect: Allow
                 Action: [s3:ListBucket]
+                # Sin este permiso S3 responde "acceso denegado" (no "no existe") al leer una clave ausente.
                 Resource: !Sub arn:aws:s3:::${DataBucket}
               - Effect: Allow
                 Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem]
@@ -65,10 +70,10 @@ Resources:
               - Effect: Allow
                 Action: [bedrock:InvokeModel]
                 Resource:
-                  - !Sub arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0
-                  - !Sub arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0
+                  - arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0
+                  - arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0
                   - !Sub arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/us.amazon.nova-lite-v1:0
-                  - !Sub arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0
+                  - arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0
                   - !Sub arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/us.anthropic.claude-haiku-4-5-20251001-v1:0
                   - !Sub arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/us.amazon.nova-micro-v1:0
   Fn:
@@ -91,7 +96,7 @@ Resources:
       Name: silencio-cero-skeleton
       ProtocolType: HTTP
       CorsConfiguration:
-        AllowOrigins: ["*"]
+        AllowOrigins: [!Ref AppUrl]
         AllowMethods: [GET, POST]
         AllowHeaders: [authorization, content-type]
   Stage:
