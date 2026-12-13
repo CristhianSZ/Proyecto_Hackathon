@@ -8,11 +8,11 @@ const number = (value) => value == null ? '—' : new Intl.NumberFormat('es-AR',
 const labels = {coverage:'Cobertura insuficiente', identifiers:'Identificadores incompletos o duplicados', source_identifiers:'Identificadores inválidos en la fuente', unknown_identifiers:'Registros ausentes de la fuente', freshness:'Datos desactualizados o sin fecha válida', required_field:'Campo obligatorio incompleto', invalid_number:'Valor numérico inválido', source_mismatch:'Contradicción con la fuente', median_change:'Cambio en la mediana', source_empty:'Fuente vacía'};
 const nextSteps = {coverage:'Revisá la extracción y los filtros aplicados antes de volver a evaluar.', source_mismatch:'Compará los valores procesados con los conservados de la fuente.', median_change:'Contrastá el cambio con la fuente y el contexto antes de concluir que hay un error.', identifiers:'Revisá identificadores faltantes y duplicados.', freshness:'Comprobá la fecha de captura y la expectativa de actualización.'};
 const scenarioInfo = {
-  duplicate_ids: 'El libro advierte sobre duplicados (p. 88). Se repiten identificadores en la salida; el control de IDs debería retenerla.',
-  missing_fuel: 'El libro menciona nulos inesperados (p. 88). El combustible no es obligatorio en esta demo: el error puede pasar inadvertido.',
-  unexpected_category: 'El libro propone revisar categorías inesperadas (p. 487). La política actual no valida el catálogo de combustibles.',
-  renamed_price: 'El libro advierte sobre cambios de esquema (pp. 451–452). Se renombra el campo de precio en los registros afectados.',
-  source_price_error: 'El libro advierte que los errores pueden originarse en fuentes externas (p. 487). Fuente y salida comparten precios incorrectos: compararlas no revela la contradicción.'
+  duplicate_ids: 'Se repiten identificadores en la salida; el control de IDs debería retenerla.',
+  missing_fuel: 'El combustible no es obligatorio en esta demo: el error puede pasar inadvertido.',
+  unexpected_category: 'La política actual no valida el catálogo de combustibles: un valor nuevo pasa sin señal.',
+  renamed_price: 'Se renombra el campo de precio en los registros afectados; la comparación con la fuente debería detectarlo.',
+  source_price_error: 'Fuente y salida comparten precios incorrectos: compararlas no revela la contradicción.'
 };
 
 const CFG = window.CONFIG || {};
@@ -245,47 +245,96 @@ $('save-resolution').onclick = async () => {
   } catch (error) { $('resolution-message').textContent = error.message; }
 };
 
-// --- Banco de pruebas (solo en el laboratorio local) ---
-let benchCatalog = null;
-const verdictText = {detected:'Detectado', detected_other_rule:'Detectado con otra regla', false_negative:'No detectado', approved:'Aprobado', approved_missing_signal:'Aprobado sin la señal esperada', false_positive:'Bloqueo incorrecto', comparability_mismatch:'Comparabilidad distinta'};
-const pct = (v) => v == null ? 'no evaluable' : `${(v * 100).toFixed(0)} %`;
-function benchCard(title, value, note) {
-  const card = document.createElement('article'); card.className = 'metric';
-  const t = document.createElement('span'); t.textContent = title;
-  const v = document.createElement('strong'); v.textContent = value;
-  const n = document.createElement('small'); n.textContent = note;
-  card.append(t, v, n); return card;
+// --- Banco de pruebas ---
+let benchCatalog = null, benchOut = null, benchFilter = 'all';
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const pct = (v) => v == null ? 'no evaluable' : `${Math.round(v * 100)} %`;
+const ruleName = (r) => labels[r] || r;
+const KIND = {error: 'Error', valid_change: 'Cambio válido', blind_spot: 'Punto ciego'};
+const FILTERS = [['all', 'Todos'], ['error', 'Errores'], ['valid_change', 'Cambios válidos'], ['blind_spot', 'Puntos ciegos']];
+
+function verdictChip(r) {
+  const v = r.verdict, blind = r.kind === 'blind_spot';
+  if (blind && v === 'false_negative') return ['Pasa sin señal', 'warn'];
+  if (blind && v.startsWith('detected')) return ['Detectado con esta política', 'ok'];
+  return ({detected: ['Detectado', 'ok'], detected_other_rule: ['Detectado con otra regla', 'warn'], approved: ['Aprobado', 'ok'],
+    approved_missing_signal: ['Aprobado sin la señal esperada', 'warn'], false_negative: ['No detectado', 'bad'],
+    false_positive: ['Bloqueo incorrecto', 'bad'], comparability_mismatch: ['Comparabilidad distinta', 'bad']})[v] || [v, 'warn'];
 }
-function showBench(out) {
-  const s = out.summary, box = $('bench-summary'); box.replaceChildren();
-  box.append(benchCard('ERRORES DETECTADOS', `${s.caught} de ${s.errors_to_catch}`, `Cobertura ${pct(s.recall)}`),
-             benchCard('CAMBIOS VÁLIDOS BLOQUEADOS', `${s.wrongly_blocked} de ${s.valid_changes}`, `Falsos positivos ${pct(s.false_positive_rate)}`),
-             benchCard('PUNTOS CIEGOS', String(s.blind_spots.length), s.blind_spots.map(b => b.caught ? `${b.id} (detectado)` : b.id).join(', ') || 'Ninguno'));
-  const table = document.createElement('table'); table.className = 'bench-table';
-  const head = table.createTHead().insertRow();
-  for (const h of ['Caso', 'Tipo', 'Esperado', 'Observado', 'Señales', 'Resultado']) { const th = document.createElement('th'); th.textContent = h; head.appendChild(th); }
+
+function statCard(title, value, note, ratio, tone) {
+  const card = el('article', `stat ${tone}`);
+  card.append(el('span', 'stat-title', title), el('strong', null, value), el('small', null, note));
+  if (ratio != null) { const bar = el('div', 'bar-track'); const fill = el('div', 'bar-fill'); fill.style.width = `${Math.round(ratio * 100)}%`; bar.appendChild(fill); card.appendChild(bar); }
+  return card;
+}
+
+function renderBenchSummary(out) {
+  const s = out.summary, open = s.blind_spots.filter(b => !b.caught).length, caught = s.blind_spots.length - open;
+  const box = $('bench-summary'); box.replaceChildren(
+    statCard('ERRORES DETECTADOS', `${s.caught} de ${s.errors_to_catch}`, `Cobertura ${pct(s.recall)}`, s.recall, s.missed ? 'bad' : 'ok'),
+    statCard('CAMBIOS VÁLIDOS BLOQUEADOS', `${s.wrongly_blocked} de ${s.valid_changes}`, `Falsos positivos ${pct(s.false_positive_rate)}`, s.false_positive_rate == null ? null : 1 - s.false_positive_rate, s.wrongly_blocked ? 'bad' : 'ok'),
+    statCard('PUNTOS CIEGOS', String(open), caught ? `${caught} más se detectan con esta política` : 'Errores conocidos que hoy pasan sin señal', null, open ? 'warn' : 'ok'));
+}
+
+function renderBenchGaps(out) {
+  const gaps = out.results.filter(r => r.kind === 'blind_spot'), box = $('bench-gaps');
+  box.hidden = !gaps.length; box.replaceChildren();
+  if (!gaps.length) return;
+  const open = gaps.filter(r => r.verdict === 'false_negative').length;
+  box.append(el('h4', null, 'Lo que los controles no ven hoy'),
+    el('p', 'gaps-lead', `${open} de ${gaps.length} errores conocidos pasan sin ninguna señal. No son fallos de la prueba: son límites actuales de los controles, y esto es lo que cerraría cada uno.`));
+  const grid = el('div', 'gaps-grid');
+  for (const r of gaps) {
+    const [text, tone] = verdictChip(r), card = el('article', 'gap-card');
+    const head = el('div', 'gap-head'); head.append(el('strong', null, r.description || r.id), el('span', `chip ${tone}`, text));
+    card.append(head, el('p', null, r.gap || 'Sin explicación registrada.'));
+    grid.appendChild(card);
+  }
+  box.appendChild(grid);
+}
+
+function renderBenchTable() {
+  const out = benchOut, changed = new Set((out.changes || []).map(c => c.id));
+  const filters = $('bench-filters'); filters.replaceChildren();
+  for (const [key, label] of FILTERS) {
+    const n = key === 'all' ? out.results.length : out.results.filter(r => r.kind === key).length;
+    const chip = el('button', `chip-btn${benchFilter === key ? ' active' : ''}`, `${label} · ${n}`);
+    chip.onclick = () => { benchFilter = key; renderBenchTable(); };
+    filters.appendChild(chip);
+  }
+  const table = el('table', 'bench-table'), head = table.createTHead().insertRow();
+  for (const h of ['Caso', 'Tipo', 'Esperado', 'Señales detectadas', 'Resultado']) head.appendChild(el('th', null, h));
   const body = table.createTBody();
-  const changed = new Set((out.changes || []).map(c => c.id));
-  for (const r of out.results) {
-    const row = body.insertRow(); row.title = r.description;
-    if (changed.has(r.id)) row.className = 'changed';
-    const kind = {error:'Error', valid_change:'Cambio válido', blind_spot:'Punto ciego'}[r.kind];
-    const cells = [r.id, kind, r.expected.decision === 'retain' ? 'Bloquear' : 'Aprobar', r.observed.decision === 'retain' ? 'Bloqueó' : 'Aprobó', r.observed.signals.join(', ') || '—', verdictText[r.verdict] || r.verdict];
-    cells.forEach((text, i) => { const td = row.insertCell(); td.textContent = text; if (i === 5) td.className = `verdict ${r.verdict}`; });
+  for (const r of out.results.filter(r => benchFilter === 'all' || r.kind === benchFilter)) {
+    const row = body.insertRow(); if (changed.has(r.id)) row.className = 'changed';
+    const first = row.insertCell(); first.append(el('strong', null, r.id), el('small', null, r.description));
+    row.insertCell().textContent = KIND[r.kind];
+    row.insertCell().textContent = r.expected.decision === 'retain' ? 'Bloquear' : 'Aprobar';
+    const signals = row.insertCell();
+    if (r.observed.signals.length) for (const sig of r.observed.signals) signals.appendChild(el('span', 'tag', ruleName(sig))); else signals.textContent = '—';
+    const [text, tone] = verdictChip(r); row.insertCell().appendChild(el('span', `chip ${tone}`, text));
   }
   $('bench-table').replaceChildren(table);
-  const notes = [];
-  if (out.changes?.length) notes.push(`${out.changes.length} caso(s) cambiaron respecto de la corrida anterior (resaltados).`);
-  if (out.sample_matches === false) notes.push('El catálogo importado se creó con otra muestra de datos.');
-  $('bench-message').textContent = notes.join(' ');
 }
+
+function showBench(out) {
+  benchOut = out;
+  renderBenchSummary(out); renderBenchGaps(out); renderBenchTable();
+  $('bench-detail').hidden = false;
+  const notes = [];
+  if (out.changes?.length) notes.push(`${out.changes.length} caso(s) cambiaron respecto de la corrida anterior (resaltados en la tabla).`);
+  if (out.sample_matches === false) notes.push('El catálogo importado se creó con otra muestra de datos.');
+  $('bench-message').textContent = notes.join(' ') || `${out.summary.cases} casos ejecutados sobre copias. Los resultados son de simulaciones, no de producción.`;
+}
+
 async function runBench() {
   $('bench-run').disabled = true; $('bench-message').textContent = 'Ejecutando…';
   try {
     const body = {};
     if (benchCatalog) body.catalog = benchCatalog;
     const cov = $('bench-cov').value; if (cov !== '') body.policy = {min_coverage: Number(cov)};
-    showBench(await request('/api/bench', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}));
+    showBench(await request('/api/bench', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}));
   } catch (error) { $('bench-message').textContent = error.message; }
   finally { $('bench-run').disabled = false; }
 }
@@ -297,7 +346,7 @@ $('bench-file').onchange = async (event) => {
 };
 $('bench-export').onclick = async () => {
   const data = await request('/api/bench/catalog');
-  const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'})); link.download = 'catalogo-banco-pruebas.json'; link.click(); URL.revokeObjectURL(link.href);
+  const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'})); link.download = 'catalogo-banco-pruebas.json'; link.click(); URL.revokeObjectURL(link.href);
 };
 
 boot();

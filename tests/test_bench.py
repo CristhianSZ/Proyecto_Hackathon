@@ -76,6 +76,16 @@ class BenchTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bench.run_cases(cases, bad)
 
+    def test_every_blind_spot_explains_why_it_passes(self):
+        blind = [r for r in self.results if r["kind"] == "blind_spot"]
+        self.assertEqual(len(blind), 8)
+        self.assertTrue(all(r["gap"] and r["description"] for r in blind))
+        base = {"id": "a", "transform": "clean", "expect": {"decision": "approve", "kind": "valid_change"}}
+        self.assertEqual(len(bench.import_catalog(json.dumps({"version": 1, "cases": [{**base, "gap": "texto"}]}))[0]), 1)
+        for bad in ({"gap": 5}, {"gap": "x" * 401}):
+            with self.assertRaises(ValueError):
+                bench.import_catalog(json.dumps({"version": 1, "cases": [{**base, **bad}]}))
+
     def test_unstable_reference_is_not_comparable_and_not_loss(self):
         by_id = {r["id"]: r for r in self.results}
         self.assertFalse(by_id["referencia-sin-claves"]["observed"]["comparable"])

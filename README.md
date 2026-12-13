@@ -41,7 +41,7 @@ El servidor escucha únicamente en la computadora local y no incorpora autentica
 
 ## Banco de pruebas de calidad
 
-El selector principal también incluye simulaciones inspiradas en *Fundamentos de ingeniería de datos*: IDs duplicados, combustible ausente, categoría inesperada, cambio de nombre de una columna y precio incorrecto desde la fuente. La descripción de cada escenario indica la referencia y si el control actual puede pasarlo por alto. Son copias de la muestra; una ejecución aprobada actualiza el último lote publicado de la demo, incluso cuando representa un punto ciego. Los controles no garantizan que la fuente sea correcta.
+El selector principal también incluye simulaciones de errores comunes: IDs duplicados, combustible ausente, categoría inesperada, cambio de nombre de una columna y precio incorrecto desde la fuente. La descripción de cada escenario indica si el control actual puede pasarlo por alto. Son copias de la muestra; una ejecución aprobada actualiza el último lote publicado de la demo, incluso cuando representa un punto ciego. Los controles no garantizan que la fuente sea correcta.
 
 Mide qué detectan los controles con 45 casos reproducibles (errores, cambios válidos y puntos ciegos conocidos), sobre copias y sin IA:
 

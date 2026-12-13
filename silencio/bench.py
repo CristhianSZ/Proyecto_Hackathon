@@ -255,6 +255,8 @@ def validate_catalog(data):
             raise ValueError(f"Transformación desconocida: {case['transform']}")
         if case["transform"] == "edit" and case.get("params", {}).get("op") not in EDIT_OPS:
             raise ValueError(f"Operación de edición desconocida en {case['id']}")
+        if not isinstance(case.get("gap", ""), str) or len(case.get("gap", "")) > 400:
+            raise ValueError(f"Explicación inválida en {case['id']}")
         expect = case["expect"]
         if expect.get("decision") not in {"approve", "retain"} or expect.get("kind") not in KINDS:
             raise ValueError(f"Expectativa inválida en {case['id']}")
@@ -282,7 +284,7 @@ def run_case(case, source, policy=POLICY):
             "approved" if wanted <= set(observed["signals"]) else "approved_missing_signal")
     if "comparable" in expect and expect["comparable"] != observed["comparable"]:
         verdict = "comparability_mismatch"
-    return {"id": case["id"], "description": case.get("description", ""), "kind": expect["kind"],
+    return {"id": case["id"], "description": case.get("description", ""), "gap": case.get("gap"), "kind": expect["kind"],
             "expected": {"decision": expect["decision"], "rules": sorted(wanted)},
             "observed": observed, "verdict": verdict, "label_comparable": expect.get("comparable")}
 
@@ -338,7 +340,7 @@ def import_catalog(raw):
     if len(cases) > MAX_CASES:
         raise ValueError("Demasiados casos")
     for case in cases:
-        if set(case) - {"id", "description", "transform", "params", "seed", "policy", "expect"}:
+        if set(case) - {"id", "description", "gap", "transform", "params", "seed", "policy", "expect"}:
             raise ValueError(f"Campos no permitidos en {case['id']}")
         for key, value in (case.get("params") or {}).items():
             if not isinstance(key, str) or not isinstance(value, (int, float, str)) or len(str(value)) > 100:
