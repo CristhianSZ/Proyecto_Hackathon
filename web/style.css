@@ -14,6 +14,7 @@
 #login input{width:100%;padding:11px;border:1px solid #d9e2d9;border-radius:7px;font:inherit}#login label{font-size:12px;font-weight:700}#login-error:empty{display:none}#login-error:not(:empty){color:#a43d32}.login-card .login-note{margin-top:22px;padding-top:18px;border-top:1px solid #edf0eb;font-size:11px;color:#8b9990}
 @media(max-width:800px){.login-main{grid-template-columns:1fr;gap:30px;align-content:center;padding:42px 6%}.login-intro h1{font-size:38px}.login-header-note{display:none}.login-card{padding:26px}}
 .report-line{margin:0 0 6px;line-height:1.5;white-space:normal}.report-head{margin-top:14px;font-weight:700;letter-spacing:.04em}
+.notice{background:#fff8ea;border:1px solid #f0dcae;color:#6b4d17;border-radius:8px;padding:14px;margin:0 0 14px;font-size:13px;line-height:1.5}.notice[hidden]{display:none}#refresh-data{margin-bottom:16px}
 
 #login-legacy{display:grid;gap:8px}#login-legacy[hidden],#login-managed[hidden]{display:none}#logout{margin-left:12px}
 

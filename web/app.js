@@ -21,10 +21,14 @@ try { token = sessionStorage.getItem('sc_token'); } catch (e) {}
 
 async function request(path, options = {}) {
   const headers = {...(options.headers || {}), ...(token ? {Authorization: token} : {})};
-  const response = await fetch((CFG.apiBase || '') + path, {...options, headers});
+  let response;
+  try { response = await fetch((CFG.apiBase || '') + path, {...options, headers}); }
+  catch (_) { throw new Error('No pudimos conectar con el servicio. Revisá tu conexión y volvé a intentarlo.'); }
   if (response.status === 401 && CFG.apiBase) { showLogin('Tu sesión venció. Iniciá sesión de nuevo.'); throw new Error('Iniciá sesión para continuar'); }
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error || 'No se pudo completar la solicitud');
+  let body;
+  try { body = await response.json(); }
+  catch (_) { throw new Error('El servicio no respondió como esperábamos. Esperá unos momentos y volvé a intentarlo.'); }
+  if (!response.ok) throw new Error(response.status >= 500 ? 'El servicio no está disponible. Esperá unos momentos y volvé a intentarlo.' : (body.error || 'No se pudo completar la solicitud. Volvé a intentarlo.'));
   return body;
 }
 
@@ -47,7 +51,7 @@ function showLogin(message) {
 
 function afterLogin() {
   $('login').hidden = true; $('logout').hidden = false;
-  refresh(null).catch(error => $('findings').textContent = error.message);
+  loadOverview();
 }
 
 async function startLogin() {
@@ -91,7 +95,7 @@ async function login() {   // respaldo: formulario propio con USER_PASSWORD_AUTH
 }
 
 async function boot() {
-  if (!CFG.apiBase) return refresh(null).catch(error => $('findings').textContent = error.message);
+  if (!CFG.apiBase) return loadOverview();
   document.querySelector('.env').lastChild.textContent = ' Nube · AWS';
   $('login-btn').onclick = login; $('login-managed-btn').onclick = startLogin; $('logout').onclick = logout;
   const params = new URLSearchParams(location.search);
@@ -212,18 +216,32 @@ async function refresh(result) {
   for (const run of overview.runs.slice(0,8)) {
     const button = document.createElement('button');
     button.textContent = `${new Date(run.created).toLocaleString('es-AR')} · ${run.status === 'retained' ? 'Retenido' : 'Aprobado'} · ${run.run_id.slice(0,8)}`;
-    button.onclick = async () => render(await request(`/api/runs/${run.run_id}`));
+    button.onclick = async () => { try { render(await request(`/api/runs/${run.run_id}`)); $('run-message').hidden = true; } catch (error) { showNotice(error.message); } };
     history.appendChild(button);
   }
   render(result);
 }
 
+function showNotice(message) {
+  $('connection-message').textContent = message;
+  $('connection-message').hidden = false;
+  $('refresh-data').hidden = false;
+}
+async function loadOverview() {
+  try { await refresh(selected); $('connection-message').hidden = true; $('refresh-data').hidden = true; }
+  catch (error) { showNotice(error.message); }
+}
+$('refresh-data').onclick = loadOverview;
+window.addEventListener('offline', () => showNotice('Sin conexión a Internet. Revisá tu conexión y luego actualizá los datos.'));
+window.addEventListener('online', () => showNotice('La conexión volvió. Actualizá los datos para comprobar el servicio.'));
+
 $('percent').oninput = () => $('percent-value').textContent = `${$('percent').value} %`;
 $('scenario').onchange = () => $('scenario-info').textContent = scenarioInfo[$('scenario').value] || 'Cada experimento utiliza una copia de la muestra de referencia.';
 $('run').onclick = async () => {
   $('run').disabled = true;
-  try { const result = await request('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:$('scenario').value,percent:Number($('percent').value)})}); await refresh(result); }
-  catch (error) { $('findings').textContent = error.message; }
+  $('run-message').hidden = false; $('run-message').textContent = 'Ejecutando experimento…';
+  try { const result = await request('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:$('scenario').value,percent:Number($('percent').value)})}); await refresh(result); $('run-message').hidden = true; }
+  catch (error) { $('run-message').textContent = `${error.message} No pudimos confirmar la nueva ejecución. Los resultados visibles son anteriores; actualizá y revisá ejecuciones recientes antes de repetirla.`; $('refresh-data').hidden = false; }
   finally { $('run').disabled = false; }
 };
 $('investigate').onclick = async () => {
@@ -335,7 +353,7 @@ async function runBench() {
     if (benchCatalog) body.catalog = benchCatalog;
     const cov = $('bench-cov').value; if (cov !== '') body.policy = {min_coverage: Number(cov)};
     showBench(await request('/api/bench', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}));
-  } catch (error) { $('bench-message').textContent = error.message; }
+  } catch (error) { $('bench-message').textContent = `${error.message} Los resultados visibles corresponden al banco anterior.`; }
   finally { $('bench-run').disabled = false; }
 }
 $('bench-run').onclick = runBench;
@@ -345,7 +363,7 @@ $('bench-file').onchange = async (event) => {
   catch (error) { benchCatalog = null; $('bench-message').textContent = `Archivo inválido: ${error.message}`; }
 };
 $('bench-export').onclick = async () => {
-  const data = await request('/api/bench/catalog');
+  let data; try { data = await request('/api/bench/catalog'); } catch (error) { $('bench-message').textContent = error.message; return; }
   const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'})); link.download = 'catalogo-banco-pruebas.json'; link.click(); URL.revokeObjectURL(link.href);
 };
 
