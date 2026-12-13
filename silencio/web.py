@@ -40,7 +40,7 @@ def make_server(host="127.0.0.1", port=8000, database=ROOT / "data/runtime/runs.
             if path.startswith("/api/runs/"):
                 run = service.get(path.removeprefix("/api/runs/"))
                 return self.send_json(run or {"error": "Ejecución no encontrada"}, 200 if run else 404)
-            files = {"/": "index.html", "/app.js": "app.js", "/pkce.js": "pkce.js", "/style.css": "style.css"}
+            files = {"/": "index.html", "/app.js": "app.js", "/pkce.js": "pkce.js", "/style.css": "style.css", "/favicon.svg": "favicon.svg"}
             if path not in files:
                 return self.send_json({"error": "No encontrado"}, 404)
             file = ROOT / "web" / files[path]
