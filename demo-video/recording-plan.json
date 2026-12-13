@@ -1,9 +1,12 @@
 {"version":1,"actions":[
 {"type":"goto","url":"http://127.0.0.1:8765/"},{"type":"wait_for","selector":"#run","state":"visible"},
-{"type":"marker","name":"inicio-start"},{"type":"wait","milliseconds":6500},{"type":"marker","name":"inicio-end"},
+{"type":"marker","name":"inicio-start"},{"type":"wait","milliseconds":10500},{"type":"marker","name":"inicio-end"},
 {"type":"marker","name":"limpio-start"},{"type":"select","selector":"#scenario","value":"clean"},{"type":"click","selector":"#run"},{"type":"wait_for","selector":"#status.approved","state":"visible"},{"type":"wait","milliseconds":8500},{"type":"marker","name":"limpio-end"},
 {"type":"marker","name":"perdida-start"},{"type":"select","selector":"#scenario","value":"missing"},{"type":"click","selector":"#run"},{"type":"wait_for","selector":"#status.retained","state":"visible"},{"type":"wait","milliseconds":9500},{"type":"marker","name":"perdida-end"},
 {"type":"marker","name":"evidencia-start"},{"type":"scroll","y":650},{"type":"wait_for","selector":"#findings .finding","state":"visible"},{"type":"wait","milliseconds":9000},{"type":"marker","name":"evidencia-end"},
+{"type":"marker","name":"ia-click-start"},{"type":"click","selector":"#investigate"},{"type":"wait","milliseconds":1200},{"type":"marker","name":"ia-click-end"},
+{"type":"wait_for","selector":"#investigation .report-head:first-child","state":"visible","timeout_ms":180000},{"type":"scroll","y":350},
+{"type":"marker","name":"ia-start"},{"type":"wait","milliseconds":10500},{"type":"marker","name":"ia-end"},
 {"type":"marker","name":"escala-start"},{"type":"select","selector":"#scenario","value":"price_scale"},{"type":"click","selector":"#run"},{"type":"wait_for","selector":"#status.retained","state":"visible"},{"type":"wait","milliseconds":9500},{"type":"marker","name":"escala-end"},
 {"type":"marker","name":"legitimo-start"},{"type":"select","selector":"#scenario","value":"legitimate_change"},{"type":"click","selector":"#run"},{"type":"wait_for","selector":"#status.approved","state":"visible"},{"type":"wait","milliseconds":9500},{"type":"marker","name":"legitimo-end"},
 {"type":"marker","name":"cierre-start"},{"type":"select","selector":"#scenario","value":"clean"},{"type":"click","selector":"#run"},{"type":"wait_for","selector":"#status.approved","state":"visible"},{"type":"wait","milliseconds":8500},{"type":"marker","name":"cierre-end"}]}

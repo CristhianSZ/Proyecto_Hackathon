@@ -8,7 +8,7 @@
     "fps": 60,
     "duration_limit": 90.0,
     "opening_hold_seconds": 1.0,
-    "audio": false
+    "audio": true
   },
   "captions": {
     "enabled": true,

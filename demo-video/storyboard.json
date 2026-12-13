@@ -6,7 +6,7 @@
     "height": 1080,
     "fps": 60,
     "duration_limit": 90.0,
-    "audio": false
+    "audio": true
   },
   "caption_style": {
     "enabled": true,
@@ -33,8 +33,8 @@
       "kind": "video",
       "source": "recordings/raw-session.webm",
       "trim": {
-        "start": 0.193,
-        "end": 7.303
+        "start": 0.328,
+        "end": 11.432
       },
       "caption": {
         "text": "Los datos pueden ocultar errores",
@@ -49,8 +49,8 @@
       "kind": "video",
       "source": "recordings/raw-session.webm",
       "trim": {
-        "start": 6.703,
-        "end": 15.944
+        "start": 10.832,
+        "end": 20.08
       },
       "caption": {
         "text": "Primero validamos un lote limpio",
@@ -65,8 +65,8 @@
       "kind": "video",
       "source": "recordings/raw-session.webm",
       "trim": {
-        "start": 15.344,
-        "end": 25.522
+        "start": 19.48,
+        "end": 29.697
       },
       "caption": {
         "text": "Un proceso puede terminar con datos incompletos",
@@ -81,11 +81,43 @@
       "kind": "video",
       "source": "recordings/raw-session.webm",
       "trim": {
-        "start": 24.922,
-        "end": 34.532
+        "start": 29.097,
+        "end": 38.706
       },
       "caption": {
         "text": "La evidencia guía la revisión",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "ia-click",
+      "purpose": "Iniciar una consulta real de IA",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 38.106,
+        "end": 39.931
+      },
+      "caption": {
+        "text": "Solicitamos una investigación",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "ia",
+      "purpose": "Mostrar hechos, hipótesis y próximos pasos",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 43.198,
+        "end": 54.303
+      },
+      "caption": {
+        "text": "Hipótesis basadas en evidencia; requieren revisión",
         "placement": "bottom"
       },
       "camera": null,
@@ -97,8 +129,8 @@
       "kind": "video",
       "source": "recordings/raw-session.webm",
       "trim": {
-        "start": 33.932,
-        "end": 44.075
+        "start": 53.703,
+        "end": 63.847
       },
       "caption": {
         "text": "También detectamos cambios de escala",
@@ -113,8 +145,8 @@
       "kind": "video",
       "source": "recordings/raw-session.webm",
       "trim": {
-        "start": 43.475,
-        "end": 53.716
+        "start": 63.247,
+        "end": 73.493
       },
       "caption": {
         "text": "Una variación también puede ser legítima",
@@ -129,8 +161,8 @@
       "kind": "video",
       "source": "recordings/raw-session.webm",
       "trim": {
-        "start": 53.116,
-        "end": 62.275
+        "start": 72.893,
+        "end": 82.032
       },
       "caption": {
         "text": "Volvemos a evaluar un lote limpio",
