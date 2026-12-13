@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "timing_source": "recording-markers",
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 60,
+    "duration_limit": 90.0,
+    "audio": false
+  },
+  "caption_style": {
+    "enabled": true,
+    "font_name": "Arial",
+    "font_size": 44,
+    "bottom_margin": 58,
+    "raised_margin": 210
+  },
+  "scenes": [
+    {
+      "id": "opening-hold",
+      "purpose": "Establish the application context before captions begin",
+      "kind": "still",
+      "source": "recordings/raw-session.webm",
+      "duration": 1.0,
+      "frame_at": 0.0,
+      "caption": null,
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "inicio",
+      "purpose": "Presentar el panel y la muestra",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 0.193,
+        "end": 7.303
+      },
+      "caption": {
+        "text": "Los datos pueden ocultar errores",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "limpio",
+      "purpose": "Evaluar y publicar un lote limpio",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 6.703,
+        "end": 15.944
+      },
+      "caption": {
+        "text": "Primero validamos un lote limpio",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "perdida",
+      "purpose": "Simular una extracción incompleta",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 15.344,
+        "end": 25.522
+      },
+      "caption": {
+        "text": "Un proceso puede terminar con datos incompletos",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "evidencia",
+      "purpose": "Mostrar controles y recomendaciones",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 24.922,
+        "end": 34.532
+      },
+      "caption": {
+        "text": "La evidencia guía la revisión",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "escala",
+      "purpose": "Simular una contradicción con la fuente",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 33.932,
+        "end": 44.075
+      },
+      "caption": {
+        "text": "También detectamos cambios de escala",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "legitimo",
+      "purpose": "Mostrar que una variación no siempre es un error",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 43.475,
+        "end": 53.716
+      },
+      "caption": {
+        "text": "Una variación también puede ser legítima",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "cierre",
+      "purpose": "Mostrar una nueva evaluación aprobada",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 53.116,
+        "end": 62.275
+      },
+      "caption": {
+        "text": "Volvemos a evaluar un lote limpio",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    }
+  ]
+}
