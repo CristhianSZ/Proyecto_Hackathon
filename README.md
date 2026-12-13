@@ -6,6 +6,8 @@ Proyecto del hackathon de Código Facilito, reto «Productividad laboral».
 
 ## Cómo evaluarlo en unos minutos
 
+Video de la demo completa en AWS (panel desplegado, Cognito, experimento, investigación con Bedrock y banco de pruebas): [demo-video/output/silencio-cero-aws-completo.mp4](demo-video/output/silencio-cero-aws-completo.mp4).
+
 1. Abre el panel desplegado en AWS: <https://main.d2czy28tdv2sn5.amplifyapp.com>, pulsa «Continuar con Cognito» y, si no tienes cuenta, «Crear una cuenta» (la cuenta queda confirmada al instante, sin correo, con una contraseña de al menos 12 caracteres).
 2. Elige «Pérdida de registros» al 60 % y pulsa «Ejecutar experimento»: el lote queda retenido y el panel muestra qué control lo detuvo y con qué valores.
 3. Pulsa «Investigar con IA»: un agente de Amazon Bedrock consulta la evidencia con una herramienta y propone hipótesis (no confirmadas) y próximos pasos. Las cifras vienen del motor, no del modelo.
@@ -198,4 +200,4 @@ El perfil predeterminado es `us.amazon.nova-micro-v1:0` y se puede cambiar con `
 python -m unittest discover -s tests -v
 ```
 
-El proyecto aún necesita infraestructura AWS, autenticación Cognito, controles de acceso por usuario, aislamiento de publicaciones entre jueces y validación real de Bedrock antes de una demo pública. La publicación local es global para el proceso y solo está pensada para una demostración en esta computadora.
+Estas limitaciones corresponden al **laboratorio local** (`127.0.0.1`), no a la versión en AWS: el servidor local no tiene autenticación ni controles de acceso por usuario, y su publicación es global para el proceso, así que no aísla a los jueces y solo está pensado para una demostración en una computadora. La demo para evaluar es la desplegada en AWS (ver «Cómo evaluarlo en unos minutos» y «Versión en AWS»), que usa Cognito, separa las ejecuciones por usuario e investiga con Bedrock.
