@@ -28,7 +28,7 @@ El panel se publica en Amplify por carga manual de un zip y el código de la Lam
 - Adaptador de Airflow (el comando `python -m silencio` puede invocarse desde una tarea).
 - Carga de archivos propios desde el panel: descartada por ahora, porque los controles necesitan un contrato por conjunto de datos.
 
-La interfaz informa problemas de conexión y conserva los resultados anteriores identificándolos cuando falla un experimento. La página 404 personalizada está disponible en local; su comportamiento en el alojamiento debe verificarse tras publicar.
+La interfaz informa problemas de conexión y conserva los resultados anteriores identificándolos cuando falla un experimento. La página para rutas inexistentes está disponible en local y en Amplify. En local responde con HTTP 404; en la comprobación de Amplify se observó una redirección a `/404.html` y respuesta final HTTP 200, por lo que queda pendiente corregir o investigar ese código de estado.
 
 ## Límites de los resultados
 
