@@ -84,6 +84,17 @@ function render(result) {
   $('median').textContent = number(current.median);
   $('median-ref').textContent = `Referencia ${number(reference.median)}`;
   $('published').textContent = number(overview.published?.metrics.median);
+  const comparison = result?.comparison;
+  if (!result) $('decision-summary').textContent = 'Ejecutá un experimento para comparar los resultados.';
+  else {
+    const missing = comparison?.missing_reference_ids;
+    const difference = comparison?.median_percent;
+    const counts = `Referencia: ${number(reference.count)} registros. Lote evaluado: ${number(current.count)}.`;
+    const missingText = missing == null ? ' No hay una comparación de identificadores disponible para esta ejecución.' : ` Faltan ${number(missing)} identificadores de la referencia.`;
+    const medianText = difference == null ? ' No se dispone de variación porcentual de la mediana.' : ` La mediana del lote varía ${difference >= 0 ? '+' : ''}${difference.toFixed(1)} % frente a la referencia.`;
+    $('decision-summary').textContent = counts + missingText + medianText;
+  }
+  $('decision-publication').textContent = overview.published ? `Último lote aprobado disponible: mediana ${number(overview.published.metrics.median)}. Verificá su procedencia antes de usarlo.` : 'No hay un lote aprobado disponible para comparar.';
   $('status').textContent = result ? (result.status === 'retained' ? 'Lote retenido' : 'Lote aprobado') : 'Esperando ejecución';
   $('status').className = `badge ${result?.status || 'neutral'}`;
   $('investigate').disabled = !result || !result.findings.length;

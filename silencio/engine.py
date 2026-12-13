@@ -103,9 +103,19 @@ def evaluate(source, output, policy, reference=None, now=None):
         add("source_mismatch", len(mismatches), 0, True, mismatches[:10])
     current = metrics(output, policy)
     baseline = metrics(reference if reference is not None else source, policy)
+    reference_rows = reference if reference is not None else source
+    reference_ids = [str(row.get(id_field)) for row in reference_rows if row.get(id_field) not in (None, "")]
+    comparable_ids = len(reference_ids) == len(reference_rows) and len(set(reference_ids)) == len(reference_ids)
+    missing_reference = len(set(reference_ids) - set(output_ids)) if comparable_ids else None
+    median_delta = (current["median"] - baseline["median"]
+                    if current["median"] is not None and baseline["median"] is not None else None)
+    median_percent = (median_delta / baseline["median"] * 100
+                      if median_delta is not None and baseline["median"] != 0 else None)
     if baseline["median"] not in (None, 0) and current["median"] is not None:
         change = (current["median"] - baseline["median"]) / baseline["median"]
         if abs(change) > policy["max_median_change"]:
             add("median_change", round(change, 4), policy["max_median_change"], False)
     return {"status": "retained" if any(item["blocking"] for item in findings) else "approved",
-            "metrics": current, "baseline": baseline, "findings": findings}
+            "metrics": current, "baseline": baseline, "findings": findings,
+            "comparison": {"missing_reference_ids": missing_reference,
+                           "median_delta": median_delta, "median_percent": median_percent}}

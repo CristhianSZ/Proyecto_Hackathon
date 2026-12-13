@@ -25,6 +25,17 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(result["status"], "retained")
         self.assertIn("coverage", [item["rule"] for item in result["findings"]])
         self.assertEqual(len(self.source), 4)
+        self.assertEqual(result["comparison"]["missing_reference_ids"], 2)
+        self.assertEqual(result["comparison"]["median_delta"], 10000)
+        self.assertEqual(result["comparison"]["median_percent"], 40)
+
+    def test_comparison_does_not_invent_undefined_or_invalid_values(self):
+        source = [{"id": "1", "price": 0, "fuel": "Gasolina"}]
+        result = evaluate(source, [{"id": "1", "price": 10, "fuel": "Gasolina"}], self.policy)
+        self.assertIsNone(result["comparison"]["median_percent"])
+        invalid_reference = [{"price": 10, "fuel": "Gasolina"}]
+        result = evaluate(source, source, self.policy, reference=invalid_reference)
+        self.assertIsNone(result["comparison"]["missing_reference_ids"])
 
     def test_changed_price_has_independent_evidence(self):
         result = evaluate(self.source, inject(self.source, "price_scale", 50), self.policy)
