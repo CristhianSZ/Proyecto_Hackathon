@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "timing_source": "recording-markers",
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 60,
+    "duration_limit": 300,
+    "audio": true
+  },
+  "caption_style": {
+    "enabled": true,
+    "font_name": "Arial",
+    "font_size": 44,
+    "bottom_margin": 58,
+    "raised_margin": 210
+  },
+  "scenes": [
+    {
+      "id": "opening-hold",
+      "purpose": "Establish the application context before captions begin",
+      "kind": "still",
+      "source": "recordings/raw-session.webm",
+      "duration": 1.0,
+      "frame_at": 0.0,
+      "caption": null,
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "inicio",
+      "purpose": "Presentar el panel y la muestra",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 0.328,
+        "end": 11.432
+      },
+      "caption": {
+        "text": "Los datos pueden ocultar errores",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "cloud-login",
+      "purpose": "Evidencia real de la aplicación o infraestructura",
+      "kind": "still",
+      "source": "diagnostics/cloud-login.png",
+      "duration": 4.2,
+      "caption": {
+        "text": "Acceso: formulario real sin credenciales",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "cloud-panel",
+      "purpose": "Evidencia real de la aplicación o infraestructura",
+      "kind": "still",
+      "source": "diagnostics/cloud-authenticated.png",
+      "duration": 6.5,
+      "caption": {
+        "text": "Panel en AWS: incidente retenido",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "cloud-report",
+      "purpose": "Evidencia real de la aplicación o infraestructura",
+      "kind": "still",
+      "source": "diagnostics/cloud-report.png",
+      "duration": 5.2,
+      "caption": {
+        "text": "Investigación real desde el panel en AWS",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "cloud-backend",
+      "purpose": "Evidencia real de la aplicación o infraestructura",
+      "kind": "still",
+      "source": "diagnostics/cloudformation-focused-crop.png",
+      "duration": 4.0,
+      "caption": {
+        "text": "CloudFormation: recursos del backend",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "cloud-storage",
+      "purpose": "Evidencia real de la aplicación o infraestructura",
+      "kind": "still",
+      "source": "diagnostics/cloudformation-storage-crop.png",
+      "duration": 4.3,
+      "caption": {
+        "text": "CloudFormation: S3 y DynamoDB",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "cloud-identity",
+      "purpose": "Evidencia real de la aplicación o infraestructura",
+      "kind": "still",
+      "source": "diagnostics/cloudformation-more-crop.png",
+      "duration": 4.0,
+      "caption": {
+        "text": "CloudFormation: Amazon Cognito",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "cloud-architecture",
+      "purpose": "Evidencia real de la aplicación o infraestructura",
+      "kind": "still",
+      "source": "diagnostics/arquitectura-aws.png",
+      "duration": 10.0,
+      "caption": {
+        "text": "Arquitectura comprobada en Ohio",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "limpio",
+      "purpose": "Evaluar y publicar un lote limpio",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 10.832,
+        "end": 20.08
+      },
+      "caption": {
+        "text": "Ensayo local: Primero validamos un lote limpio",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "perdida",
+      "purpose": "Simular una extracción incompleta",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 19.48,
+        "end": 29.697
+      },
+      "caption": {
+        "text": "Ensayo local: Un proceso puede terminar con datos incompletos",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "evidencia",
+      "purpose": "Mostrar controles y recomendaciones",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 29.097,
+        "end": 38.706
+      },
+      "caption": {
+        "text": "Ensayo local: La evidencia guía la revisión",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "banco-local",
+      "purpose": "Ejecutar el banco y mostrar sus límites",
+      "kind": "video",
+      "source": "recordings/banco-local.webm",
+      "trim": {
+        "start": 0.607,
+        "end": 11.456
+      },
+      "caption": {
+        "text": "Ensayo local: 17 casos detectados; 3 puntos ciegos aparte",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    },
+    {
+      "id": "cierre",
+      "purpose": "Mostrar una nueva evaluación aprobada",
+      "kind": "video",
+      "source": "recordings/raw-session.webm",
+      "trim": {
+        "start": 72.893,
+        "end": 82.032
+      },
+      "caption": {
+        "text": "Ensayo local: Volvemos a evaluar un lote limpio",
+        "placement": "bottom"
+      },
+      "camera": null,
+      "transition": "cut"
+    }
+  ]
+}

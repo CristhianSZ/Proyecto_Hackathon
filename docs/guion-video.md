@@ -2,6 +2,8 @@
 
 Preparación: sesión iniciada con la cuenta de demo, panel limpio, escenario "Sin alteraciones" elegido. Haz un ensayo completo antes de grabar: la IA tarda 10 a 25 segundos en responder.
 
+Actualización para el banco: mostrar «Ejecutar banco» y aclarar que, en esta batería simulada y con esta política, se detectan 17 de 17 errores etiquetados para detección y se bloquean 0 de 10 cambios válidos. Los tres puntos ciegos se contabilizan aparte y pasan: pérdida bajo el umbral, error presente en la fuente y categoría inesperada. No afirmar que detecta el 100 % de los errores; los resultados no miden producción.
+
 | Tiempo | En pantalla | Qué decir |
 |---|---|---|
 | 0:00–0:25 | Panel de inicio | "Un pipeline puede terminar bien y aun así publicar números equivocados. SILENCIO CERO compara cada lote con una referencia y decide si se publica." |

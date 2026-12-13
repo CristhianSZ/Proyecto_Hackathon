@@ -2,6 +2,8 @@
 
 ## Versión con evidencia de AWS
 
+La edición `output/silencio-cero-banco-aws.mp4` añade una grabación real del banco local a la versión AWS. Los 17 errores evaluados para detección y los tres puntos ciegos son categorías distintas de la batería simulada. Para regenerar la toma, iniciar `python serve-demo.py` y ejecutar `node record-banco.mjs`; luego `python preparar_storyboard_banco.py`, renderizar `storyboard-banco.json` y mezclar con `mix_narracion.py`. `python narracion_banco.py` envía el texto de la locución a Microsoft Edge TTS. El navegador usado es Microsoft Edge mediante Playwright.
+
 `output/silencio-cero-demo-aws.mp4` incorpora capturas reales del formulario vacío, el panel autenticado desplegado, una investigación con IA y recursos de CloudFormation, junto con un diagrama de arquitectura. La contraseña y su escritura no se muestran. Las escenas marcadas «Ensayo local» proceden de la aplicación local; las capturas de AWS son imágenes, no una grabación continua de la sesión. La consulta real a Bedrock puede consumir créditos.
 
 Para reconstruir esta versión, se necesitan la grabación y las voces locales indicadas abajo, y capturas propias en `diagnostics/` con los nombres usados por `storyboard-aws.json`. Obtenerlas desde una sesión autorizada, sin incluir credenciales ni datos sensibles. Después ejecutar desde esta carpeta:
