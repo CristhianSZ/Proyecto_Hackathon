@@ -71,7 +71,7 @@ Para volúmenes grandes, las herramientas de la última columna son la opción a
 | `scripts/` | Diagnóstico de AWS, comprobación de la preview y prueba de dos jueces (PowerShell y Python) |
 | `data/` | Muestra de autos, política de controles y catálogo del banco de pruebas |
 | `tests/` | Pruebas automáticas |
-| `docs/` | Diseño, operación, seguridad, costos, planes y guion del video |
+| `docs/` | Diseño, operación, seguridad, costos y planes |
 | `demo-video/` | Herramientas para regenerar el video de la demostración |
 
 **Pruebas:** `python -m unittest discover -s tests` (algunas requieren Windows y Node.js y se omiten si no están).
@@ -111,7 +111,7 @@ flowchart LR
 - **Límites:** 5 peticiones por segundo, 50 experimentos y 20 investigaciones por usuario y día, tres pasos de herramienta por investigación y un reintento manual.
 - **Seguridad:** el inicio de sesión usa el login administrado de Cognito con PKCE (el panel no maneja contraseñas; ver [docs/operacion-y-alertas.md](docs/operacion-y-alertas.md)); el navegador no recibe credenciales AWS; cada usuario solo ve sus ejecuciones; el bucket es privado y exige TLS.
 - **Límites conocidos:** los controles detectan señales conocidas y no garantizan ausencia de errores; las hipótesis de la IA no están confirmadas; la API acepta solo `application/json`.
-- **Retiro de recursos:** ver [docs/retiro-recursos.md](docs/retiro-recursos.md). **Guion del video:** [docs/guion-video.md](docs/guion-video.md).
+- **Retiro de recursos:** ver [docs/retiro-recursos.md](docs/retiro-recursos.md).
 
 ## Ejecutar el laboratorio local
 
