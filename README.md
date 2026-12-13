@@ -106,7 +106,7 @@ flowchart LR
   L --> B[Bedrock: investigación con herramienta]
 ```
 
-- **Panel:** `https://main.d2czy28tdv2sn5.amplifyapp.com` (acceso con cuenta de Cognito; las credenciales de demo se entregan fuera de Git).
+- **Panel:** `https://main.d2czy28tdv2sn5.amplifyapp.com` (cada evaluador crea su propia cuenta de Cognito desde el panel; el repositorio no contiene credenciales).
 - **Infraestructura:** `infra/storage.json` (S3 y DynamoDB) e `infra/skeleton.yaml` (Cognito, API HTTP con autorizador JWT, Lambda y permisos mínimos). Parámetros: nombre del bucket, de la tabla y clave del zip de código.
 - **Flujo:** `POST /api/runs` evalúa el lote en la Lambda y lo guarda en S3. `POST /api/jobs` crea una investigación idempotente; una segunda invocación asíncrona consulta Bedrock, guarda el informe en S3 y actualiza el estado con escrituras condicionales. Si el modelo principal falla, usa uno de respaldo.
 - **Límites:** 5 peticiones por segundo, 50 experimentos y 20 investigaciones por usuario y día, tres pasos de herramienta por investigación y un reintento manual.
@@ -192,7 +192,7 @@ $env:SILENCIO_ENABLE_BEDROCK = '1'
 python -m silencio.web
 ```
 
-El perfil predeterminado es `us.amazon.nova-micro-v1:0` y se puede cambiar con `BEDROCK_MODEL_ID`. El agente consulta la herramienta de lectura `obtener_evidencia`, conserva sus pasos y limita la investigación a tres llamadas al modelo. Una solicitud real puede consumir créditos y requiere permisos y acceso al modelo. La integración se verificó con una respuesta simulada, sin invocar Bedrock real.
+El perfil predeterminado es `us.amazon.nova-micro-v1:0` y se puede cambiar con `BEDROCK_MODEL_ID`. El agente consulta la herramienta de lectura `obtener_evidencia`, conserva sus pasos y limita la investigación a tres llamadas al modelo. Una solicitud real puede consumir créditos y requiere permisos y acceso al modelo. Esto describe solo el modo local opcional: sus pruebas automáticas usan una respuesta simulada para no consumir créditos. La versión desplegada en AWS sí invoca Bedrock desde la Lambda (ver «Versión en AWS» y el paso 3 de «Cómo evaluarlo en unos minutos»).
 
 ## Verificación
 
