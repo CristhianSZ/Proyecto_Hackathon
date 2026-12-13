@@ -8,6 +8,7 @@ import json
 import uuid
 from datetime import datetime, timezone
 
+from silencio import bench
 from silencio.aws.investigation_api import _reply
 from silencio.engine import evaluate, metrics, simulate
 from silencio.service import DATA, POLICY
@@ -23,7 +24,7 @@ def inv_id(run_id):
     return str(uuid.uuid5(_NS, run_id))
 
 
-def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=20):
+def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=20, bench_limit=20):
     """io: get(key)->dict|None, put(key, dict), recent(prefix, n)->[keys]."""
     def run_key(owner, run_id):
         return f"runs/{owner}/{str(uuid.UUID(run_id))}.json"
@@ -54,7 +55,8 @@ def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=
             body = {}
             if method == "POST":
                 raw = event.get("body") or "{}"
-                if event.get("isBase64Encoded") or len(raw) > 10000:
+                limit = bench.MAX_CATALOG_BYTES if path == "/api/bench" else 10000
+                if event.get("isBase64Encoded") or len(raw) > limit:
                     raise ValueError("Solicitud inválida")
                 body = json.loads(raw)
                 if not isinstance(body, dict):
@@ -69,6 +71,19 @@ def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=
                     raise ValueError("La referencia publicada es inválida")
                 return _reply(200, {"baseline": metrics(SOURCE, POLICY), "published": published, "publication_scope": "owner_pointer",
                                     "runs": [{"run_id": r["run_id"], "status": r["status"], "created": r.get("created_at")} for r in runs]})
+            if method == "GET" and parts[1:] == ["bench", "catalog"]:
+                return _reply(200, bench.export_catalog())
+            if method == "POST" and parts[1:] == ["bench"]:
+                if not store.take_quota(owner, "bench", clock(), bench_limit):
+                    return _reply(429, {"error": "Alcanzaste el límite diario del banco de pruebas"})
+                cases, sample = (bench.import_catalog(body["catalog"]) if "catalog" in body else
+                                 (bench.validate_catalog(json.loads(bench.CATALOG.read_text(encoding="utf-8"))), None))
+                key = f"bench/{owner}/last.json"
+                previous = io.get(key)
+                outcome = bench.run_cases(cases, body.get("policy"), previous["results"] if previous else None)
+                outcome["sample_matches"] = None if sample is None else sample == bench.sample_hash()
+                io.put(key, {"results": outcome["results"]})
+                return _reply(200, outcome)
             if method == "POST" and parts[1:] == ["runs"]:
                 scenario, percent = body.get("scenario", "clean"), int(body.get("percent", 0))
                 if not store.take_quota(owner, "runs", clock(), run_limit):

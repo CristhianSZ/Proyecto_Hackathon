@@ -1,6 +1,6 @@
 # Banco de pruebas en AWS: diferencias, riesgos y presupuesto (etapa 7)
 
-Estado: estudio. **No se ha desplegado nada del banco.** La versión en AWS (Amplify, Cognito, API Gateway, Lambda, S3, DynamoDB, Bedrock) no tiene las rutas `/api/bench*` ni la sección del panel (se oculta cuando hay `apiBase`). El banco funciona solo en el laboratorio local. Desplegarlo requiere acordar este presupuesto.
+Estado: **desplegado el 13 de diciembre de 2026** tras aceptar este presupuesto. La Lambda `silencio-cero-api` sirve `GET /api/bench/catalog` y `POST /api/bench` (con JWT, límite de 20 ejecuciones por usuario y día y última corrida por usuario en `bench/<sub>/last.json` de S3), la memoria pasó a 512 MB y el panel de Amplify muestra la sección.
 
 ## Diferencias entre lo local y lo desplegado
 
@@ -27,7 +27,13 @@ Sin IA: el banco no llama a Bedrock, así que no añade tokens. Logs: unos pocos
 
 Con un saldo de créditos de USD 139,98 (observado el 12 de diciembre) y un presupuesto de USD 10 al mes con alertas, el costo incremental es despreciable. Las alertas avisan, no cortan el consumo. Antes de desplegar hay que recalcular con la memoria definitiva y confirmar tarifas de Ohio.
 
-## Pruebas que deben pasar antes de desplegar
+## Medido en AWS después de desplegar
+
+- Duración de una ejecución del banco: 2,8 a 3,0 s (más 0,6 s de arranque en frío) con 512 MB: unos 1,4 GB-s por ejecución, mayor que los 1 GB-s supuestos. Costo: 1,4 × 0,0000166667 ≈ 0,00002 USD por ejecución; 1.000 ejecuciones ≈ 0,023 USD, dentro de lo estimado (< 0,05 USD).
+- Memoria usada: 102 a 103 MB; 128 MB habría bastado, pero se mantuvo 512 MB por la CPU.
+- Probado con la cuenta de demo: 17 de 17 errores detectados, 0 bloqueos incorrectos; segunda corrida con cobertura 0,99 mostró 1 caso cambiado; política no permitida devuelve 400; sin token, 401.
+
+## Pruebas que debían pasar antes de desplegar
 
 1. `python -m unittest discover -s tests` (74 pruebas locales hoy).
 2. Prueba de integración con la Lambda real: ejecutar el banco, verificar que el resumen coincide con el local, y que un usuario no ve la última corrida de otro.

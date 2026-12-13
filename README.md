@@ -47,7 +47,7 @@ Mide qué detectan los controles con 30 casos reproducibles (errores, cambios v�
 python -m silencio.bench
 ```
 
-Con la política de la demo detecta 17 de 17 errores etiquetados y no bloquea ninguno de los 10 cambios válidos; tres puntos ciegos quedan a la vista (pérdida bajo el umbral, error ya presente en la fuente y categorías inesperadas). Son resultados sobre simulaciones, no sobre producción. El panel local incluye la sección «Banco de pruebas» para ejecutarlo, importar y exportar catálogos y ver el efecto de cambiar la cobertura mínima. En AWS todavía no está desplegado: ver [docs/banco-pruebas-despliegue-presupuesto.md](docs/banco-pruebas-despliegue-presupuesto.md).
+Con la política de la demo detecta 17 de 17 errores etiquetados y no bloquea ninguno de los 10 cambios válidos; tres puntos ciegos quedan a la vista (pérdida bajo el umbral, error ya presente en la fuente y categorías inesperadas). Son resultados sobre simulaciones, no sobre producción. El panel local incluye la sección «Banco de pruebas» para ejecutarlo, importar y exportar catálogos y ver el efecto de cambiar la cobertura mínima. También está desplegado en AWS (misma sección del panel, con límite de 20 ejecuciones por usuario y día): ver [docs/banco-pruebas-despliegue-presupuesto.md](docs/banco-pruebas-despliegue-presupuesto.md).
 
 ## Datos de demostración
 

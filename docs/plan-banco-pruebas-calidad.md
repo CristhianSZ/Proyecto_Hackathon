@@ -47,7 +47,7 @@ Las etapas son entregables locales y pueden dividirse en commits menores; no se 
 
 ## Estado (13 de diciembre de 2026)
 
-Las siete etapas están completas en local. La etapa 7 es un estudio: no se desplegó nada del banco en AWS (ver [banco-pruebas-despliegue-presupuesto.md](banco-pruebas-despliegue-presupuesto.md)).
+Las siete etapas están completas. El banco corre en local y, tras acordar el presupuesto, también está desplegado en AWS el 13 de diciembre (ver [banco-pruebas-despliegue-presupuesto.md](banco-pruebas-despliegue-presupuesto.md)).
 
 - **Etapas 1 a 3:** formato versionado (`data/bench_cases.json`, versión 1), generadores deterministas con semilla sobre copias (`silencio/bench.py`) y matriz de detección. `python -m silencio.bench` devuelve código 1 si hay errores sin detectar, bloqueos incorrectos, regla distinta, señal ausente o comparabilidad distinta.
 - **Etapa 4:** referencias no comparables (IDs repetidos en la referencia) se marcan como no comparables y no se infiere pérdida; clave estable configurable (`id_field`); altas y bajas válidas.

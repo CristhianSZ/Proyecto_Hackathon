@@ -186,7 +186,6 @@ if (CFG.apiBase && !token) showLogin();
 else refresh(null).catch(error => $('findings').textContent = error.message);
 
 // --- Banco de pruebas (solo en el laboratorio local) ---
-if (CFG.apiBase) $('bench').hidden = true;
 let benchCatalog = null;
 const verdictText = {detected:'Detectado', detected_other_rule:'Detectado con otra regla', false_negative:'No detectado', approved:'Aprobado', approved_missing_signal:'Aprobado sin la señal esperada', false_positive:'Bloqueo incorrecto', comparability_mismatch:'Comparabilidad distinta'};
 const pct = (v) => v == null ? 'no evaluable' : `${(v * 100).toFixed(0)} %`;

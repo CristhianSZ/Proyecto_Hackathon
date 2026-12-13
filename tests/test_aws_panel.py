@@ -69,6 +69,19 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(post(first), 202)  # repetir la misma investigación no consume cupo
         self.assertEqual(post(second), 429)
 
+    def test_bench_runs_per_user_with_quota_and_comparison(self):
+        panel = make_panel(self.store, self.io, lambda o, i: None, lambda o, i, k: {}, lambda: 100, bench_limit=3)
+        call = lambda owner, body: panel(ev("POST", "/api/bench", owner, body))
+        first = json.loads(call("ana", {})["body"])
+        self.assertEqual((first["summary"]["missed"], first["changes"]), (0, []))
+        second = json.loads(call("ana", {"policy": {"min_coverage": 0.99}})["body"])
+        self.assertTrue(second["changes"])
+        other = json.loads(call("otra", {})["body"])
+        self.assertEqual(other["changes"], [])  # la última corrida es por usuario
+        self.assertEqual(call("ana", {"policy": {"max_age_hours": 1}})["statusCode"], 400)
+        self.assertEqual(call("ana", {})["statusCode"], 429)
+        self.assertEqual(json.loads(panel(ev("GET", "/api/bench/catalog"))["body"])["version"], 1)
+
     def test_resolution_requires_retained(self):
         _, run = self.call("POST", "/api/runs", body={"scenario": "missing", "percent": 60})
         code, out = self.call("POST", f"/api/resolve/{run['run_id']}", body={"note": " revisado "})

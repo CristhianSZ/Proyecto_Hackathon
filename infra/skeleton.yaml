@@ -58,6 +58,7 @@ Resources:
       Handler: silencio.aws.lambda_entry.handler
       Role: !GetAtt FnRole.Arn
       Timeout: 60
+      MemorySize: 512
       Environment: {Variables: {DATA_BUCKET: !Ref DataBucket, STATE_TABLE: !Ref StateTable, BEDROCK_MODEL_ID: us.anthropic.claude-haiku-4-5-20251001-v1:0}}
       Code: {S3Bucket: !Ref DataBucket, S3Key: !Ref CodeKey}
   FnLogs:
