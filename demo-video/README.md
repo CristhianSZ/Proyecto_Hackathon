@@ -1,5 +1,11 @@
 # Grabación de SILENCIO CERO
 
+## Edición actual desde el acceso
+
+`output/silencio-cero-demo-actual.mp4` comienza con el clic real en «Entrar con Cognito» y el formulario vacío; no graba el ingreso de credenciales ni una autenticación completa. Después muestra pruebas de la interfaz local actual, una captura identificada de investigación anterior en AWS y la arquitectura. La batería actual contiene 45 simulaciones: 25 errores etiquetados para detección, 12 cambios válidos y 8 puntos ciegos medidos aparte.
+
+Para regenerar: iniciar `python serve-demo.py` y ejecutar `node record-actual.mjs`; grabar el acceso sin credenciales con `node record-login.mjs`. Ejecutar `python narracion_actual.py` (envía el guion a Microsoft Edge TTS) y `python preparar_storyboard_actual.py`. Validar el storyboard, renderizar `storyboard-actual.json` con `render_video.py` y añadir audio con `mix_narracion.py` usando `--storyboard`, `--video`, `--output`, `--ffmpeg` y `--ffprobe`. El video y las capturas AWS anteriores deben existir en las rutas indicadas por el storyboard; están excluidos de Git. Revisar el video completo antes de compartirlo.
+
 ## Versión con evidencia de AWS
 
 La edición `output/silencio-cero-banco-aws.mp4` añade una grabación real del banco local a la versión AWS. Los 17 errores evaluados para detección y los tres puntos ciegos son categorías distintas de la batería simulada. Para regenerar la toma, iniciar `python serve-demo.py` y ejecutar `node record-banco.mjs`; luego `python preparar_storyboard_banco.py`, renderizar `storyboard-banco.json` y mezclar con `mix_narracion.py`. `python narracion_banco.py` envía el texto de la locución a Microsoft Edge TTS. El navegador usado es Microsoft Edge mediante Playwright.
