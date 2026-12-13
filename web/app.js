@@ -22,15 +22,60 @@ try { token = sessionStorage.getItem('sc_token'); } catch (e) {}
 async function request(path, options = {}) {
   const headers = {...(options.headers || {}), ...(token ? {Authorization: token} : {})};
   const response = await fetch((CFG.apiBase || '') + path, {...options, headers});
-  if (response.status === 401 && CFG.apiBase) { showLogin(); throw new Error('Iniciá sesión para continuar'); }
+  if (response.status === 401 && CFG.apiBase) { showLogin('Tu sesión venció. Iniciá sesión de nuevo.'); throw new Error('Iniciá sesión para continuar'); }
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || 'No se pudo completar la solicitud');
   return body;
 }
 
-function showLogin() { token = null; $('login').hidden = false; }
+// --- Autenticación: login administrado de Cognito con PKCE; el formulario propio queda como respaldo ---
+const pkceOn = !!(CFG.domain && window.PKCE);
+const redirectUri = location.origin + '/';
+const store = {
+  get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} },
+  del: (k) => { try { sessionStorage.removeItem(k); } catch (e) {} },
+};
 
-async function login() {
+function showLogin(message) {
+  token = null; store.del('sc_token'); $('logout').hidden = true;
+  $('login').hidden = false;
+  $('login-legacy').hidden = pkceOn;
+  $('login-managed').hidden = !pkceOn;
+  $('login-error').textContent = message || '';
+}
+
+function afterLogin() {
+  $('login').hidden = true; $('logout').hidden = false;
+  refresh(null).catch(error => $('findings').textContent = error.message);
+}
+
+async function startLogin() {
+  const verifier = PKCE.random(48), state = PKCE.random(16);
+  store.set('sc_verifier', verifier); store.set('sc_state', state);
+  location.assign(PKCE.authorizeUrl(CFG, redirectUri, state, await PKCE.challenge(verifier)));
+}
+
+async function finishLogin(params) {
+  const verifier = store.get('sc_verifier'), state = store.get('sc_state');
+  store.del('sc_verifier'); store.del('sc_state');
+  history.replaceState(null, '', location.pathname);   // el código es de un solo uso: no dejarlo en la barra de direcciones
+  if (!verifier || !state || params.get('state') !== state) throw new Error('La respuesta de inicio de sesión no coincide con la solicitud. Intentá de nuevo.');
+  const response = await fetch(`https://${CFG.domain}/oauth2/token`, {method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: new URLSearchParams({grant_type: 'authorization_code', client_id: CFG.clientId, code: params.get('code'),
+      redirect_uri: redirectUri, code_verifier: verifier})});
+  const body = await response.json();
+  if (!response.ok || !body.id_token) throw new Error('No se pudo completar el inicio de sesión.');
+  token = body.id_token; store.set('sc_token', token);
+}
+
+function logout() {
+  token = null; store.del('sc_token');
+  if (pkceOn) location.assign(PKCE.logoutUrl(CFG, redirectUri)); else showLogin();
+}
+
+async function login() {   // respaldo: formulario propio con USER_PASSWORD_AUTH
   $('login-error').textContent = '';
   try {
     const response = await fetch(`https://cognito-idp.${CFG.region}.amazonaws.com/`, {method: 'POST',
@@ -39,14 +84,25 @@ async function login() {
         AuthParameters: {USERNAME: $('user').value, PASSWORD: $('pass').value}})});
     const body = await response.json();
     if (!response.ok || !body.AuthenticationResult) throw new Error(body.message || 'Credenciales inválidas');
-    token = body.AuthenticationResult.IdToken;
-    try { sessionStorage.setItem('sc_token', token); } catch (e) {}
-    $('pass').value = ''; $('login').hidden = true;
-    if (CFG.apiBase) document.querySelector('.env').lastChild.textContent = ' Nube · AWS';
-$('login-btn').onclick = login;
-if (CFG.apiBase && !token) showLogin();
-else refresh(null).catch(error => $('findings').textContent = error.message);
+    token = body.AuthenticationResult.IdToken; store.set('sc_token', token);
+    $('pass').value = '';
+    afterLogin();
   } catch (error) { $('login-error').textContent = error.message; }
+}
+
+async function boot() {
+  if (!CFG.apiBase) return refresh(null).catch(error => $('findings').textContent = error.message);
+  document.querySelector('.env').lastChild.textContent = ' Nube · AWS';
+  $('login-btn').onclick = login; $('login-managed-btn').onclick = startLogin; $('logout').onclick = logout;
+  const params = new URLSearchParams(location.search);
+  if (pkceOn && params.has('code')) {
+    try { await finishLogin(params); } catch (error) { return showLogin(error.message); }
+  } else if (params.has('error')) {
+    history.replaceState(null, '', location.pathname);
+    return showLogin('El inicio de sesión fue cancelado o rechazado.');
+  }
+  if (!token || (window.PKCE && PKCE.expiry(token) <= Date.now())) return showLogin(token ? 'Tu sesión venció. Iniciá sesión de nuevo.' : '');
+  afterLogin();
 }
 
 function renderReport(box, text, warning) {
@@ -188,10 +244,6 @@ $('save-resolution').onclick = async () => {
     $('resolution-message').textContent = 'Nota guardada. El lote permanece retenido.';
   } catch (error) { $('resolution-message').textContent = error.message; }
 };
-if (CFG.apiBase) document.querySelector('.env').lastChild.textContent = ' Nube · AWS';
-$('login-btn').onclick = login;
-if (CFG.apiBase && !token) showLogin();
-else refresh(null).catch(error => $('findings').textContent = error.message);
 
 // --- Banco de pruebas (solo en el laboratorio local) ---
 let benchCatalog = null;
@@ -247,3 +299,5 @@ $('bench-export').onclick = async () => {
   const data = await request('/api/bench/catalog');
   const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type:'application/json'})); link.download = 'catalogo-banco-pruebas.json'; link.click(); URL.revokeObjectURL(link.href);
 };
+
+boot();

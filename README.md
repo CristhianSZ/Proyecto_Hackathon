@@ -23,7 +23,7 @@ flowchart LR
 - **Infraestructura:** `infra/storage.json` (S3 y DynamoDB) e `infra/skeleton.yaml` (Cognito, API HTTP con autorizador JWT, Lambda y permisos mínimos). Parámetros: nombre del bucket, de la tabla y clave del zip de código.
 - **Flujo:** `POST /api/runs` evalúa el lote en la Lambda y lo guarda en S3. `POST /api/jobs` crea una investigación idempotente; una segunda invocación asíncrona consulta Bedrock, guarda el informe en S3 y actualiza el estado con escrituras condicionales. Si el modelo principal falla, usa uno de respaldo.
 - **Límites:** 5 peticiones por segundo, 50 experimentos y 20 investigaciones por usuario y día, tres pasos de herramienta por investigación y un reintento manual.
-- **Seguridad:** el navegador no recibe credenciales AWS; cada usuario solo ve sus ejecuciones; el bucket es privado y exige TLS.
+- **Seguridad:** el inicio de sesión usa el login administrado de Cognito con PKCE (el panel no maneja contraseñas; ver [docs/operacion-y-alertas.md](docs/operacion-y-alertas.md)); el navegador no recibe credenciales AWS; cada usuario solo ve sus ejecuciones; el bucket es privado y exige TLS.
 - **Límites conocidos:** los controles detectan señales conocidas y no garantizan ausencia de errores; las hipótesis de la IA no están confirmadas; la API acepta solo `application/json`.
 - **Retiro de recursos:** ver [docs/retiro-recursos.md](docs/retiro-recursos.md). **Guion del video:** [docs/guion-video.md](docs/guion-video.md).
 

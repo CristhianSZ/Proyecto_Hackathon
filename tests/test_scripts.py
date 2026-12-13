@@ -142,6 +142,10 @@ class FakePreview(BaseHTTPRequestHandler):
             return self.reply(200, "<title>Silencio Cero</title>")
         if self.path == "/config.js":
             return self.reply(200, f'window.CONFIG={{apiBase:"{base}",region:"us-east-2",clientId:"abc"}};')
+        if self.path.startswith("/oauth2/authorize"):
+            if "redirect_uri=https://sitio-no-registrado" in self.path or not self.good:
+                return self.reply(302, "", {"Location": "/error?error=redirect_mismatch"})
+            return self.reply(302, "", {"Location": "/login?client_id=abc"})
         if self.path == "/api/overview":
             if not self.good:
                 return self.reply(200, "{}")
@@ -182,6 +186,22 @@ class CheckPreviewTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("deberia ser 401 o 403", r.stdout)
         self.assertIn("CORS no permite", r.stdout)
+
+    def test_managed_login_is_checked_when_configured(self):
+        url = self.serve(True)
+        r = powershell("check-preview.ps1", "-PanelUrl", url, "-AuthBase", url, env={"SC_ID_TOKEN": ""})
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("acepta el origen del panel", r.stdout)
+        self.assertIn("Se rechaza una redireccion no registrada", r.stdout)
+        broken = powershell("check-preview.ps1", "-PanelUrl", self.serve(False), "-AuthBase", f"http://127.0.0.1:{self.free_port()}", env={"SC_ID_TOKEN": ""})
+        self.assertIn("no responde", broken.stdout)
+
+    @staticmethod
+    def free_port():
+        import socket
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            return sock.getsockname()[1]
 
     def test_wrong_region_and_unreachable_panel(self):
         r = powershell("check-preview.ps1", "-PanelUrl", self.serve(True), "-ExpectedRegion", "eu-west-1", env={"SC_ID_TOKEN": ""})

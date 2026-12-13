@@ -4,6 +4,7 @@ Parameters:
   DataBucket: {Type: String}
   StateTable: {Type: String}
   CodeKey: {Type: String}
+  AppUrl: {Type: String, Default: "https://main.d2czy28tdv2sn5.amplifyapp.com", Description: "URL del panel (sin barra final); es el unico retorno permitido tras el login"}
 Resources:
   UserPool:
     Type: AWS::Cognito::UserPool
@@ -15,8 +16,28 @@ Resources:
     Type: AWS::Cognito::UserPoolClient
     Properties:
       UserPoolId: !Ref UserPool
+      # ALLOW_USER_PASSWORD_AUTH queda como respaldo del formulario propio; quitarlo cuando el login administrado esté confirmado.
       ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
       GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email]
+      SupportedIdentityProviders: [COGNITO]
+      CallbackURLs: [!Sub "${AppUrl}/"]
+      LogoutURLs: [!Sub "${AppUrl}/"]
+      PreventUserExistenceErrors: ENABLED
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Sub "silencio-cero-${AWS::AccountId}"
+      UserPoolId: !Ref UserPool
+      ManagedLoginVersion: 2
+  ManagedLogin:
+    Type: AWS::Cognito::ManagedLoginBranding
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientId: !Ref UserPoolClient
+      UseCognitoProvidedValues: true
   FnRole:
     Type: AWS::IAM::Role
     Properties:
@@ -148,3 +169,4 @@ Outputs:
   ApiUrl: {Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/investigations"}
   UserPoolId: {Value: !Ref UserPool}
   ClientId: {Value: !Ref UserPoolClient}
+  LoginDomain: {Value: !Sub "${UserPoolDomain}.auth.${AWS::Region}.amazoncognito.com"}
