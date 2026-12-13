@@ -96,7 +96,8 @@ function render(result) {
     const context = result.scenario === 'legitimate_change' ? ' Simulación: el cambio está presente en la fuente y en la salida; una señal estadística no demuestra un error.' : '';
     $('decision-summary').textContent = counts + missingText + medianText + context;
   }
-  $('decision-publication').textContent = overview.published ? `Último lote aprobado ${CFG.apiBase ? 'entre las ejecuciones recientes consultadas' : 'disponible'}: mediana ${number(overview.published.metrics.median)}. Verificá su procedencia antes de usarlo.` : `No hay un lote aprobado ${CFG.apiBase ? 'entre las ejecuciones recientes consultadas' : 'disponible'} para comparar.`;
+  const publicationScope = CFG.apiBase && overview.publication_scope !== 'owner_pointer' ? 'entre las ejecuciones recientes consultadas' : 'disponible';
+  $('decision-publication').textContent = overview.published ? `Último lote aprobado ${publicationScope}: mediana ${number(overview.published.metrics.median)}. Verificá su procedencia antes de usarlo.` : `No hay un lote aprobado ${publicationScope} para comparar.`;
   $('status').textContent = result ? (result.status === 'retained' ? 'Lote retenido' : 'Lote aprobado') : 'Esperando ejecución';
   $('status').className = `badge ${result?.status || 'neutral'}`;
   $('investigate').disabled = !result || !result.findings.length;

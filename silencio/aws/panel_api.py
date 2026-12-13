@@ -63,8 +63,11 @@ def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=
             if method == "GET" and parts[1:] == ["overview"]:
                 runs = [io.get(k) for k in io.recent(f"runs/{owner}/", 10)]
                 runs = [r for r in runs if r]
-                published = next((r for r in runs if r["status"] == "approved"), None)
-                return _reply(200, {"baseline": metrics(SOURCE, POLICY), "published": published,
+                pointer = store.published(owner)
+                published = io.get(run_key(owner, pointer["run_id"])) if pointer else None
+                if published and published.get("status") != "approved":
+                    raise ValueError("La referencia publicada es inválida")
+                return _reply(200, {"baseline": metrics(SOURCE, POLICY), "published": published, "publication_scope": "owner_pointer",
                                     "runs": [{"run_id": r["run_id"], "status": r["status"], "created": r.get("created_at")} for r in runs]})
             if method == "POST" and parts[1:] == ["runs"]:
                 scenario, percent = body.get("scenario", "clean"), int(body.get("percent", 0))
@@ -77,6 +80,8 @@ def make_panel(store, io, dispatch, load_report, clock, run_limit=50, job_limit=
                                "source_count": len(SOURCE), "contract_version": "1", "affected_products": ["dashboard de precios"],
                                "created_at": datetime.now(timezone.utc).isoformat()})
                 io.put(run_key(owner, run_id), result)
+                if result["status"] == "approved":
+                    store.publish(owner, run_id, result["created_at"])
                 return _reply(201, {**result, "investigations": []})
             if method == "GET" and len(parts) == 3 and parts[1] == "runs":
                 run = io.get(run_key(owner, parts[2]))

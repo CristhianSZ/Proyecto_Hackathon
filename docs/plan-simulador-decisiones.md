@@ -11,3 +11,9 @@ Objetivo: mostrar cómo un lote evaluado puede cambiar una decisión de precios,
 5. **Revisión previa al despliegue.** Medir cambios en almacenamiento, invocaciones y tokens, actualizar estimaciones normal/pico y verificar saldo y alertas. Revisar pruebas y riesgos de la infraestructura AWS; no desplegar hasta cerrar presupuesto y autorizar el cambio correspondiente. No atribuir a AWS una funcionalidad solo probada localmente.
 
 Commits descriptivos por funcionalidad. Las comparaciones deben seguir disponibles si Bedrock falla. Las modificaciones locales no crean ni actualizan recursos de AWS.
+
+## Estado de esta implementación
+
+- Etapas 1 a 3: implementadas localmente; la vista y el adaptador AWS se prepararon en el código, pero no están desplegados ni se han probado con AWS real. La tarjeta muestra un paso sugerido por regla, y conserva separado el texto de IA.
+- Etapa 4: recorrido local limpio → retenido → corregido probado. Para AWS se agregó un puntero condicional por usuario que se escribe después de guardar el lote aprobado; la prueba usa una tabla y S3 simulados. Falta validar expresiones, permisos, fallos parciales y concurrencia real o emulada. Las aprobaciones históricas no se migran automáticamente: después de desplegar sería necesario evaluar un lote limpio para inicializar el puntero.
+- Etapa 5: pendiente. El puntero agrega una lectura DynamoDB por consulta de resumen y una escritura condicional por lote aprobado, además de una lectura S3 del resultado; los datos adicionales de comparación aumentan ligeramente cada respuesta y objeto. No se añadieron servicios ni nuevas llamadas a Bedrock. Cuantificar estas operaciones junto con reintentos y la tarifa/modelo vigente antes de cualquier despliegue; no asumir costo cero.

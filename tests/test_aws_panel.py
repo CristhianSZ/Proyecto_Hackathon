@@ -74,6 +74,30 @@ class PanelTests(unittest.TestCase):
         code, out = self.call("POST", f"/api/resolve/{run['run_id']}", body={"note": " revisado "})
         self.assertEqual((code, out["resolution"]), (200, "revisado"))
 
+    def test_published_result_survives_many_retained_runs_and_is_isolated(self):
+        _, clean = self.call("POST", "/api/runs", body={"scenario": "clean", "percent": 0})
+        for _ in range(11):
+            self.assertEqual(self.call("POST", "/api/runs", body={"scenario": "missing", "percent": 60})[1]["status"], "retained")
+        self.assertEqual(self.call("GET", "/api/overview")[1]["published"]["run_id"], clean["run_id"])
+        self.assertIsNone(self.call("GET", "/api/overview", "otra")[1]["published"])
+        _, corrected = self.call("POST", "/api/runs", body={"scenario": "clean", "percent": 0})
+        self.assertEqual(self.call("GET", "/api/overview")[1]["published"]["run_id"], corrected["run_id"])
+
+    def test_old_approved_completion_cannot_replace_newer_pointer(self):
+        newer = "93a0ecdb-bf26-45a4-bc26-15b910489422"
+        older = "93a0ecdb-bf26-45a4-bc26-15b910489423"
+        self.assertTrue(self.store.publish("ana", newer, "2026-01-02T00:00:00+00:00"))
+        self.assertFalse(self.store.publish("ana", older, "2026-01-01T00:00:00+00:00"))
+        self.assertEqual(self.store.published("ana")["run_id"], newer)
+
+    def test_failed_object_write_does_not_advance_publication(self):
+        _, clean = self.call("POST", "/api/runs", body={"scenario": "clean", "percent": 0})
+        def fail_write(key, value):
+            raise RuntimeError("S3 no disponible")
+        self.io.put = fail_write
+        self.assertEqual(self.call("POST", "/api/runs", body={"scenario": "clean", "percent": 0})[0], 503)
+        self.assertEqual(self.store.published("ana")["run_id"], clean["run_id"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -19,9 +19,10 @@ class FakeTable:
         item = self.items.get((Key["pk"], Key["sk"]))
         return {"Item": deepcopy(item)} if item else {}
 
-    def put_item(self, Item, ConditionExpression):
+    def put_item(self, Item, ConditionExpression, ExpressionAttributeValues=None):
         key = (Item["pk"], Item["sk"])
-        if key in self.items:
+        if key in self.items and (ExpressionAttributeValues is None or
+                                  self.items[key]["created_at"] >= ExpressionAttributeValues[":created"]):
             raise ConditionalFailure()
         self.items[key] = deepcopy(Item)
 

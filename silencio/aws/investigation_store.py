@@ -27,6 +27,24 @@ class InvestigationStore:
     def get(self, owner, investigation_id):
         return self.table.get_item(Key=_key(owner, investigation_id), ConsistentRead=True).get("Item")
 
+    def published(self, owner):
+        key = {"pk": _key(owner, str(uuid.UUID(int=0)))["pk"], "sk": "PUBLISHED#autos-demo"}
+        return self.table.get_item(Key=key, ConsistentRead=True).get("Item")
+
+    def publish(self, owner, run_id, created_at):
+        """Actualiza solo si la ejecución aprobada es más reciente; el objeto debe existir."""
+        run_id = str(uuid.UUID(run_id))
+        key = {"pk": _key(owner, run_id)["pk"], "sk": "PUBLISHED#autos-demo"}
+        try:
+            self.table.put_item(Item={**key, "run_id": run_id, "created_at": created_at},
+                                ConditionExpression="attribute_not_exists(pk) OR created_at < :created",
+                                ExpressionAttributeValues={":created": created_at})
+            return True
+        except Exception as exc:
+            if getattr(exc, "response", {}).get("Error", {}).get("Code") == "ConditionalCheckFailedException":
+                return False
+            raise
+
     def create(self, owner, investigation_id, run_id, now):
         if not isinstance(run_id, str) or not run_id or len(run_id) > 128:
             raise ValueError("Ejecución inválida")
