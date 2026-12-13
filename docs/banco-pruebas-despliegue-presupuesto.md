@@ -16,7 +16,7 @@ Estado: **desplegado el 13 de diciembre de 2026** tras aceptar este presupuesto.
 
 ## Estimación de costo (supuestos, no medición en AWS)
 
-Medido en local: banco completo de 30 casos en 0,42 s (14 ms por caso), respuesta de 10 KB. Se supone el doble de tiempo en Lambda, 2 s por ejecución con 512 MB (0,5 GB), por arranque en frío y menor CPU. Precios de referencia usados en la planificación (Lambda 0,0000166667 USD por GB-s, 0,20 USD por millón de solicitudes; verificar Ohio y créditos).
+Medido en local con los primeros 30 casos (el catálogo actual tiene 45, el tiempo escala casi lineal: unos 4,5 s en Lambda y menos de 0,04 USD por 1.000 ejecuciones): banco completo de 30 casos en 0,42 s (14 ms por caso), respuesta de 10 KB. Se supone el doble de tiempo en Lambda, 2 s por ejecución con 512 MB (0,5 GB), por arranque en frío y menor CPU. Precios de referencia usados en la planificación (Lambda 0,0000166667 USD por GB-s, 0,20 USD por millón de solicitudes; verificar Ohio y créditos).
 
 | Escenario | Ejecuciones | Lambda (GB-s × tarifa + solicitudes) | Escrituras de cupo y última corrida | Estimado |
 | --- | --- | --- | --- | --- |

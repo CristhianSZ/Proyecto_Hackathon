@@ -2,7 +2,7 @@
 
 Preparación: sesión iniciada con la cuenta de demo, panel limpio, escenario "Sin alteraciones" elegido. Haz un ensayo completo antes de grabar: la IA tarda 10 a 25 segundos en responder.
 
-Actualización para el banco: mostrar «Ejecutar banco» y aclarar que, en esta batería simulada y con esta política, se detectan 17 de 17 errores etiquetados para detección y se bloquean 0 de 10 cambios válidos. Los tres puntos ciegos se contabilizan aparte y pasan: pérdida bajo el umbral, error presente en la fuente y categoría inesperada. No afirmar que detecta el 100 % de los errores; los resultados no miden producción.
+Actualización para el banco: mostrar «Ejecutar banco» y aclarar que, en esta batería simulada y con esta política, se detectan 25 de 25 errores etiquetados para detección y se bloquean 0 de 12 cambios válidos. Los ocho puntos ciegos se contabilizan aparte y pasan: pérdida bajo el umbral, error presente en la fuente, categoría inesperada, precios negativos o atípicos, año imposible, mayúsculas y texto corrupto. No afirmar que detecta el 100 % de los errores; los resultados no miden producción.
 
 | Tiempo | En pantalla | Qué decir |
 |---|---|---|

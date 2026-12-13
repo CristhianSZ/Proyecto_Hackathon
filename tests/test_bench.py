@@ -12,10 +12,11 @@ class BenchTests(unittest.TestCase):
 
     def test_catalog_results_are_stable(self):
         s = self.summary
-        self.assertEqual((s["errors_to_catch"], s["missed"], s["wrong_rule"]), (17, 0, 0))
-        self.assertEqual((s["valid_changes"], s["wrongly_blocked"], s["missing_signal"]), (10, 0, 0))
+        self.assertEqual((s["errors_to_catch"], s["missed"], s["wrong_rule"]), (25, 0, 0))
+        self.assertEqual((s["valid_changes"], s["wrongly_blocked"], s["missing_signal"]), (12, 0, 0))
         self.assertEqual({b["id"] for b in s["blind_spots"] if not b["caught"]},
-                         {"perdida-5-bajo-umbral", "error-en-la-fuente", "categoria-inesperada"})
+                         {"perdida-5-bajo-umbral", "error-en-la-fuente", "categoria-inesperada", "precio-negativo-fuente",
+                          "precio-atipico-fuente", "anio-imposible", "combustible-mayusculas", "texto-corrupto"})
 
     def test_repeatable(self):
         self.assertEqual(self.results, bench.run()[0])
@@ -54,7 +55,7 @@ class BenchTests(unittest.TestCase):
         self.assertEqual(exported["sample_sha256"], bench.sample_hash())
         self.assertNotIn("price", json.dumps(exported["results"]))
         cases, sample = bench.import_catalog(json.dumps(exported))
-        self.assertEqual((len(cases), sample), (30, bench.sample_hash()))
+        self.assertEqual((len(cases), sample), (45, bench.sample_hash()))
 
     def test_import_rejects_unsafe_input(self):
         base = {"id": "a", "transform": "clean", "expect": {"decision": "approve", "kind": "error"}}

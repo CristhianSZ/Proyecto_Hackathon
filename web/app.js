@@ -7,6 +7,13 @@ let pollingUntil = 0;
 const number = (value) => value == null ? '—' : new Intl.NumberFormat('es-AR', {maximumFractionDigits: 0}).format(value);
 const labels = {coverage:'Cobertura insuficiente', identifiers:'Identificadores incompletos o duplicados', source_identifiers:'Identificadores inválidos en la fuente', unknown_identifiers:'Registros ausentes de la fuente', freshness:'Datos desactualizados o sin fecha válida', required_field:'Campo obligatorio incompleto', invalid_number:'Valor numérico inválido', source_mismatch:'Contradicción con la fuente', median_change:'Cambio en la mediana', source_empty:'Fuente vacía'};
 const nextSteps = {coverage:'Revisá la extracción y los filtros aplicados antes de volver a evaluar.', source_mismatch:'Compará los valores procesados con los conservados de la fuente.', median_change:'Contrastá el cambio con la fuente y el contexto antes de concluir que hay un error.', identifiers:'Revisá identificadores faltantes y duplicados.', freshness:'Comprobá la fecha de captura y la expectativa de actualización.'};
+const scenarioInfo = {
+  duplicate_ids: 'El libro advierte sobre duplicados (p. 88). Se repiten identificadores en la salida; el control de IDs debería retenerla.',
+  missing_fuel: 'El libro menciona nulos inesperados (p. 88). El combustible no es obligatorio en esta demo: el error puede pasar inadvertido.',
+  unexpected_category: 'El libro propone revisar categorías inesperadas (p. 487). La política actual no valida el catálogo de combustibles.',
+  renamed_price: 'El libro advierte sobre cambios de esquema (pp. 451–452). Se renombra el campo de precio en los registros afectados.',
+  source_price_error: 'El libro advierte que los errores pueden originarse en fuentes externas (p. 487). Fuente y salida comparten precios incorrectos: compararlas no revela la contradicción.'
+};
 
 const CFG = window.CONFIG || {};
 let token = null;
@@ -93,7 +100,7 @@ function render(result) {
     const counts = `Referencia: ${number(reference.count)} registros. Lote evaluado: ${number(current.count)}.`;
     const missingText = missing == null ? ' No hay una comparación de identificadores disponible para esta ejecución.' : ` Faltan ${number(missing)} identificadores de la referencia.`;
     const medianText = difference == null ? ' No se dispone de variación porcentual de la mediana.' : ` La mediana del lote varía ${difference >= 0 ? '+' : ''}${difference.toFixed(1)} % frente a la referencia.`;
-    const context = result.scenario === 'legitimate_change' ? ' Simulación: el cambio está presente en la fuente y en la salida; una señal estadística no demuestra un error.' : '';
+    const context = result.scenario === 'legitimate_change' ? ' Simulación: el cambio está presente en la fuente y en la salida; una señal estadística no demuestra un error.' : (scenarioInfo[result.scenario] ? ` Simulación: ${scenarioInfo[result.scenario]}` : '');
     $('decision-summary').textContent = counts + missingText + medianText + context;
   }
   const publicationScope = CFG.apiBase && overview.publication_scope !== 'owner_pointer' ? 'entre las ejecuciones recientes consultadas' : 'disponible';
@@ -156,6 +163,7 @@ async function refresh(result) {
 }
 
 $('percent').oninput = () => $('percent-value').textContent = `${$('percent').value} %`;
+$('scenario').onchange = () => $('scenario-info').textContent = scenarioInfo[$('scenario').value] || 'Cada experimento utiliza una copia de la muestra de referencia.';
 $('run').onclick = async () => {
   $('run').disabled = true;
   try { const result = await request('/api/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:$('scenario').value,percent:Number($('percent').value)})}); await refresh(result); }

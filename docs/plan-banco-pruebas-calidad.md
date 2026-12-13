@@ -54,11 +54,11 @@ Las siete etapas están completas. El banco corre en local y, tras acordar el pr
 - **Etapa 5:** exportar e importar catálogos (solo JSON, máximo 200 KB y 200 casos, parámetros numéricos o de texto corto, sin filas de datos, con hash de la muestra); panel local con resumen, tabla, comparación con la corrida anterior y ajuste numérico de la política para ver regresiones.
 - **Etapa 6:** casos nuevos: moneda cambiada, categoría inesperada, columna renombrada, IDs con espacios y errores combinados.
 
-Resultado con la política actual de la demo (30 casos sobre `data/autos.csv`):
+Resultado con la política actual de la demo (45 casos sobre `data/autos.csv`; los 15 últimos son errores comunes añadidos el 13 de diciembre):
 
-- Errores etiquetados: 17 de 17 detectados, con la regla esperada.
-- Cambios válidos: 10 de 10 aprobados; el cambio total de precio advierte con `median_change` sin bloquear.
-- Puntos ciegos documentados (no cuentan como fallo del control): pérdida del 5 % bajo el umbral de cobertura, error que ya viene en la fuente y categoría inesperada (no hay control de categorías). Los tres pasan.
+- Errores etiquetados: 25 de 25 detectados, con la regla esperada (incluye cero como faltante, coma decimal, símbolo de moneda, redondeo, IDs decimales, nulos en campos requeridos y doble carga).
+- Cambios válidos: 12 de 12 aprobados (incluye filas reordenadas y columna extra); el cambio total de precio advierte con `median_change` sin bloquear.
+- Puntos ciegos documentados (no cuentan como fallo del control): pérdida bajo el umbral de cobertura, error que ya viene en la fuente, categoría inesperada, precios negativos, precios atípicos, año imposible, mayúsculas que rompen las categorías y texto con codificación corrupta. Los ocho pasan: no hay controles de rango, de valores atípicos, de categorías ni de codificación. Cerrarlos exigiría contratos explícitos por conjunto de datos.
 - Comparabilidad: la referencia con IDs repetidos se reconoce como no comparable.
 
 Estas etiquetas son verdad controlada de la simulación, no medición en producción. No se midió tiempo frente a revisión manual ni se afirma superioridad frente a otras herramientas.

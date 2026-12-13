@@ -27,7 +27,7 @@ def metrics(rows, policy):
 
 
 def inject(rows, scenario, percent):
-    if scenario not in {"clean", "missing", "price_scale"}:
+    if scenario not in {"clean", "missing", "price_scale", "duplicate_ids", "missing_fuel", "unexpected_category", "renamed_price"}:
         raise ValueError("Escenario desconocido")
     if not 0 <= percent <= 100:
         raise ValueError("El porcentaje debe estar entre 0 y 100")
@@ -39,11 +39,28 @@ def inject(rows, scenario, percent):
         for row in result[:amount]:
             if _number(row.get("price")) is not None:
                 row["price"] = _number(row["price"]) / 100
+    if scenario == "duplicate_ids" and len(result) > 1:
+        for i in range(min(amount, len(result) - 1)):
+            result[i]["id"] = result[-1]["id"]
+    if scenario == "missing_fuel":
+        for row in result[:amount]:
+            row["fuel"] = ""
+    if scenario == "unexpected_category":
+        for row in result[:amount]:
+            row["fuel"] = "Combustible desconocido"
+    if scenario == "renamed_price":
+        for row in result[:amount]:
+            row["precio"] = row.pop("price", None)
     return result
 
 
 def simulate(rows, scenario, percent):
     """Devuelve fuente de la corrida, salida y referencia histórica aisladas."""
+    if scenario == "source_price_error":
+        if not 0 <= percent <= 100:
+            raise ValueError("El porcentaje debe estar entre 0 y 100")
+        source = inject(rows, "price_scale", percent)
+        return source, deepcopy(source), deepcopy(rows)
     if scenario != "legitimate_change":
         return deepcopy(rows), inject(rows, scenario, percent), deepcopy(rows)
     if not 0 <= percent <= 100:

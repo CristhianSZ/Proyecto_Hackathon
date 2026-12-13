@@ -173,7 +173,65 @@ def t_combined(src, p, seed):
     return src, out, ref
 
 
-TRANSFORMS = {"reference_unstable": t_reference_unstable, "with_key": t_with_key, "convert_all": t_convert_all,
+def _edit(row, field, op, value):
+    v = row[field]
+    if op == "set":
+        row[field] = value
+    elif op == "comma_decimal":
+        row[field] = str(v).replace(".", ",")
+    elif op == "currency_prefix":
+        row[field] = "$" + str(v)
+    elif op == "upper":
+        row[field] = str(v).upper()
+    elif op == "mojibake":
+        row[field] = str(v).encode("utf-8").decode("latin-1")
+    elif op == "round_thousands":
+        row[field] = round(float(v), -3)
+    elif op == "negate":
+        row[field] = -float(v)
+    elif op == "multiply":
+        row[field] = float(v) * value
+    elif op == "id_float":
+        row[field] = str(v) + ".0"
+    else:
+        raise ValueError(f"Operación desconocida: {op}")
+
+
+EDIT_OPS = {"set", "comma_decimal", "currency_prefix", "upper", "mojibake", "round_thousands", "negate",
+            "multiply", "id_float"}
+
+
+def t_edit(src, p, seed):
+    """Edita un campo en un porcentaje de filas, solo en la salida o también en la fuente."""
+    chosen = _pick(src, p["pct"], seed)
+    out, source = deepcopy(src), (deepcopy(src) if p.get("target") == "both" else src)
+    for i in chosen:
+        _edit(out[i], p["field"], p["op"], p.get("value"))
+        if source is not src:
+            _edit(source[i], p["field"], p["op"], p.get("value"))
+    return source, out, deepcopy(src)
+
+
+def t_reorder(src, p, seed):
+    out = deepcopy(src)
+    random.Random(seed).shuffle(out)
+    return src, out, deepcopy(src)
+
+
+def t_extra_column(src, p, seed):
+    out = deepcopy(src)
+    for row in out:
+        row[p["name"]] = "x"
+    return src, out, deepcopy(src)
+
+
+def t_double_load(src, p, seed):
+    out = deepcopy(src)
+    return src, out + deepcopy(out[:round(len(out) * p["pct"] / 100)]), deepcopy(src)
+
+
+TRANSFORMS = {"edit": t_edit, "reorder": t_reorder, "extra_column": t_extra_column,
+              "double_load": t_double_load, "reference_unstable": t_reference_unstable, "with_key": t_with_key, "convert_all": t_convert_all,
               "new_category": t_new_category, "rename_column": t_rename_column,
               "id_whitespace": t_id_whitespace, "combined": t_combined, "clean": t_clean, "drop": t_drop, "scale": t_scale, "duplicate_ids": t_duplicate_ids,
               "blank_field": t_blank_field, "unknown_ids": t_unknown_ids, "invalid_numbers": t_invalid_numbers,
@@ -195,6 +253,8 @@ def validate_catalog(data):
         seen.add(case["id"])
         if case["transform"] not in TRANSFORMS:
             raise ValueError(f"Transformación desconocida: {case['transform']}")
+        if case["transform"] == "edit" and case.get("params", {}).get("op") not in EDIT_OPS:
+            raise ValueError(f"Operación de edición desconocida en {case['id']}")
         expect = case["expect"]
         if expect.get("decision") not in {"approve", "retain"} or expect.get("kind") not in KINDS:
             raise ValueError(f"Expectativa inválida en {case['id']}")

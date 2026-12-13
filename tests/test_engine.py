@@ -80,6 +80,34 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(result["status"], "retained")
         self.assertIn("freshness", [item["rule"] for item in result["findings"]])
 
+    def test_book_scenarios_show_detected_errors_and_blind_spots(self):
+        policy = {**self.policy, "required_fields": ["id"]}
+        scenarios = {
+            "duplicate_ids": ("retained", "identifiers"),
+            "missing_fuel": ("approved", None),
+            "unexpected_category": ("approved", None),
+            "renamed_price": ("retained", "source_mismatch"),
+            "source_price_error": ("approved", None),
+        }
+        original = [dict(row) for row in self.source]
+        for scenario, (status, rule) in scenarios.items():
+            with self.subTest(scenario=scenario):
+                source, output, reference = simulate(self.source, scenario, 50)
+                result = evaluate(source, output, policy, reference=reference)
+                self.assertEqual(result["status"], status)
+                if rule:
+                    self.assertIn(rule, [finding["rule"] for finding in result["findings"]])
+                if scenario == "source_price_error":
+                    self.assertEqual(source, output)
+                    self.assertNotEqual(source, reference)
+                self.assertEqual(self.source, original)
+
+    def test_book_scenarios_with_zero_intensity_are_clean(self):
+        for scenario in ("duplicate_ids", "missing_fuel", "unexpected_category", "renamed_price", "source_price_error"):
+            with self.subTest(scenario=scenario):
+                source, output, reference = simulate(self.source, scenario, 0)
+                self.assertEqual((source, output, reference), (self.source, self.source, self.source))
+
 
 if __name__ == "__main__":
     unittest.main()

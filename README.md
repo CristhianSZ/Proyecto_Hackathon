@@ -41,13 +41,15 @@ El servidor escucha únicamente en la computadora local y no incorpora autentica
 
 ## Banco de pruebas de calidad
 
-Mide qué detectan los controles con 30 casos reproducibles (errores, cambios válidos y puntos ciegos conocidos), sobre copias y sin IA:
+El selector principal también incluye simulaciones inspiradas en *Fundamentos de ingeniería de datos*: IDs duplicados, combustible ausente, categoría inesperada, cambio de nombre de una columna y precio incorrecto desde la fuente. La descripción de cada escenario indica la referencia y si el control actual puede pasarlo por alto. Son copias de la muestra; una ejecución aprobada actualiza el último lote publicado de la demo, incluso cuando representa un punto ciego. Los controles no garantizan que la fuente sea correcta.
+
+Mide qué detectan los controles con 45 casos reproducibles (errores, cambios válidos y puntos ciegos conocidos), sobre copias y sin IA:
 
 ```powershell
 python -m silencio.bench
 ```
 
-Con la política de la demo detecta 17 de 17 errores etiquetados y no bloquea ninguno de los 10 cambios válidos; tres puntos ciegos quedan a la vista (pérdida bajo el umbral, error ya presente en la fuente y categorías inesperadas). Son resultados sobre simulaciones, no sobre producción. El panel local incluye la sección «Banco de pruebas» para ejecutarlo, importar y exportar catálogos y ver el efecto de cambiar la cobertura mínima. También está desplegado en AWS (misma sección del panel, con límite de 20 ejecuciones por usuario y día): ver [docs/banco-pruebas-despliegue-presupuesto.md](docs/banco-pruebas-despliegue-presupuesto.md).
+Con la política de la demo detecta 25 de 25 errores etiquetados y no bloquea ninguno de los 12 cambios válidos; ocho puntos ciegos quedan a la vista (pérdida bajo el umbral de cobertura, error que ya viene en la fuente, categoría inesperada, precios negativos, precios atípicos, año imposible, mayúsculas que rompen las categorías y texto con codificación corrupta). Los errores comunes que sí detecta incluyen precios en cero, con coma decimal o símbolo de moneda, redondeados, IDs mal convertidos, nulos en campos requeridos y doble carga. Son resultados sobre simulaciones, no sobre producción. El panel local incluye la sección «Banco de pruebas» para ejecutarlo, importar y exportar catálogos y ver el efecto de cambiar la cobertura mínima. También está desplegado en AWS (misma sección del panel, con límite de 20 ejecuciones por usuario y día): ver [docs/banco-pruebas-despliegue-presupuesto.md](docs/banco-pruebas-despliegue-presupuesto.md).
 
 ## Datos de demostración
 
