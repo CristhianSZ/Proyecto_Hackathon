@@ -61,7 +61,29 @@ Para volúmenes grandes, las herramientas de la última columna son la opción a
 - Los controles detectan señales conocidas; que no haya alertas no prueba que los datos estén bien. El banco muestra 8 errores comunes que hoy pasan sin señal.
 - La IA explica y propone; no decide. La retención del lote la deciden reglas deterministas.
 - Los resultados del banco son de simulaciones sobre una muestra de 961 avisos de un proyecto de estudio, sin fecha de extracción verificada, no de producción.
-- Pendientes declarados: MFA, recuperación automática de investigaciones, roles juez/admin, prueba de carga. Ver [docs/estado-del-proyecto.md](docs/estado-del-proyecto.md).
+- Lo que quedó pendiente está en «Mejoras a futuro».
+
+## Mejoras a futuro
+
+No se incorporaron por falta de tiempo durante el hackathon; ninguna de estas mejoras está implementada.
+
+**Agente de investigación**
+- Hoy la herramienta `obtener_evidencia` no recibe argumentos y suma una llamada al modelo sin aportar información. Simplificarlo a una sola llamada con la evidencia en el mensaje, o darle herramientas de lectura con parámetros y límites (registros afectados por regla, comparación con el último publicado, historial) si una evaluación muestra que mejora el resultado.
+- Que los hechos los escriba el código y el modelo solo proponga hipótesis y próximos pasos.
+- Respuesta con esquema, validada en código (ninguna cifra que no esté en la evidencia, hipótesis marcadas como no confirmadas), con un reintento que informe el error concreto antes de marcar el informe para revisión.
+- Un conjunto de evaluación propio del agente (un caso por escenario del laboratorio, casos sin patrón e intentos de inyección en los datos, varias corridas por caso) como requisito antes de cambiar el prompt o el modelo.
+- Reintentos con espera exponencial ante errores temporales de Bedrock antes de pasar al modelo de respaldo, y registrar versión del prompt, latencia y costo por llamada.
+- Una tabla de causas conocidas por control, para proponer hipótesis verificables también cuando no hay un patrón.
+- Quitar la evidencia duplicada que hoy se envía al modelo.
+
+**Controles**
+- Controles de categorías y de valores fuera de rango (precios negativos o atípicos, año imposible), que hoy son puntos ciegos del banco de pruebas.
+- Lotes de más de 5.000 filas.
+
+**Plataforma** (detalle en [docs/estado-del-proyecto.md](docs/estado-del-proyecto.md))
+- Autenticación multifactor, verificación de correo y recuperación de contraseña.
+- Destinatario de las alarmas, recuperación automática de investigaciones interrumpidas, roles juez y administrador y prueba de carga.
+- Adaptador de Airflow.
 
 ## Estructura del repositorio
 
